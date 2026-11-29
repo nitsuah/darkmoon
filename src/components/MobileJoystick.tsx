@@ -16,6 +16,12 @@ export const MobileJoystick: React.FC<JoystickProps> = ({
   const knobRef = useRef<HTMLDivElement>(null);
   const activeRef = useRef(false);
   const pointerIdRef = useRef<number | null>(null);
+  // Parents pass a new callback on each render. Reading it through a ref keeps
+  // the listener effect from re-running, which would release a held stick.
+  const onMoveRef = useRef(onMove);
+  useEffect(() => {
+    onMoveRef.current = onMove;
+  }, [onMove]);
 
   const maxDistance = 50; // Max distance knob can move from center
 
@@ -42,9 +48,9 @@ export const MobileJoystick: React.FC<JoystickProps> = ({
 
       const normalizedX = deltaX / maxDistance;
       const normalizedY = deltaY / maxDistance;
-      onMove(normalizedX, normalizedY);
+      onMoveRef.current(normalizedX, normalizedY);
     },
-    [maxDistance, onMove],
+    [maxDistance],
   );
 
   const handleEnd = useCallback(() => {
@@ -54,8 +60,8 @@ export const MobileJoystick: React.FC<JoystickProps> = ({
     baseRef.current.classList.remove("active");
     activeRef.current = false;
     pointerIdRef.current = null;
-    onMove(0, 0);
-  }, [onMove]);
+    onMoveRef.current(0, 0);
+  }, []);
 
   useEffect(() => {
     const base = baseRef.current;
