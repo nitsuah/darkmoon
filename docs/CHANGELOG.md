@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Tests: an end-to-end spec covers keyboard movement when pointer lock is unavailable (#599).
+
 - `docs/FEATURES.md` has Deathmatch and Capture the Flag entries, and `promo/spots.json` lists every shipped gameplay feature (#587).
 
 ### Fixed
