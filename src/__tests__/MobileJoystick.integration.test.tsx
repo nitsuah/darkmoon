@@ -5,6 +5,30 @@ import { describe, it, expect } from "vitest";
 import { MobileJoystick } from "../components/MobileJoystick";
 
 describe("MobileJoystick integration", () => {
+  it("keeps a held stick when the parent passes a new onMove", () => {
+    const first: Array<[number, number]> = [];
+    const second: Array<[number, number]> = [];
+
+    const { container, rerender } = render(
+      <MobileJoystick side="left" label="Left" onMove={(x, y) => first.push([x, y])} />,
+    );
+    const base = container.querySelector(".joystick-base") as HTMLElement;
+
+    fireEvent.pointerDown(base, { pointerId: 1, clientX: 10, clientY: 5 });
+    const callsBeforeRerender = first.length;
+    rerender(
+      <MobileJoystick side="left" label="Left" onMove={(x, y) => second.push([x, y])} />,
+    );
+    expect(first).toHaveLength(callsBeforeRerender);
+    expect(second).toHaveLength(0);
+    expect(base.classList.contains("active")).toBe(true);
+
+    fireEvent.pointerMove(base, { pointerId: 1, clientX: 20, clientY: 10 });
+    expect(second.length).toBeGreaterThan(0);
+    fireEvent.pointerUp(base, { pointerId: 1 });
+    expect(second[second.length - 1]).toEqual([0, 0]);
+  });
+
   it("calls onMove on pointer events and resets on end", () => {
     const moves: Array<[number, number]> = [];
     const onMove = (x: number, y: number) => moves.push([x, y]);

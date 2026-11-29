@@ -11,12 +11,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Tests: an end-to-end spec drags the movement joystick on a phone viewport and checks that the player moves (#598).
 - Tests: an end-to-end spec covers keyboard movement when pointer lock is unavailable (#599).
 
 - `docs/FEATURES.md` has Deathmatch and Capture the Flag entries, and `promo/spots.json` lists every shipped gameplay feature (#587).
 
 ### Fixed
 
+- Phone controls: a held joystick no longer releases itself when the game screen re-renders (#598).
 - Shooting Gallery starts with you at spawn facing the targets, and the first target rises straight ahead (#593).
 - Solo no longer shows a chat button or Alt+C shortcut; there is nobody to chat with until multiplayer is playable (#594).
 - The loading screen shows elapsed time after 5 seconds and offers a reload after 20, and records a `darkmoon:route-load` performance measure (#595).
