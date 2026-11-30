@@ -6,7 +6,6 @@ test("solo first load reports navigation and resource timing at app readiness", 
     window.localStorage.setItem("darkmoon-tutorial-complete", "true");
   });
 
-  await page.goto("/solo", { waitUntil: "domcontentloaded" });
   const canvas = page.locator("canvas").first();
   let appReady = false;
 
@@ -39,6 +38,7 @@ test("solo first load reports navigation and resource timing at app readiness", 
   });
 
   try {
+    await page.goto("/solo", { waitUntil: "domcontentloaded" });
     await page.waitForFunction(
       () => Boolean((window as Window & { __darkmoonTest?: unknown }).__darkmoonTest),
       null,
