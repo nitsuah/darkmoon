@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test("desktop pointer lock is acquired on canvas click and released with Escape", async ({ page }) => {
+test("desktop pointer lock acquisition and browser release update app input state", async ({ page }) => {
   test.setTimeout(60000);
 
   await page.addInitScript(() => {
@@ -22,7 +22,10 @@ test("desktop pointer lock is acquired on canvas click and released with Escape"
     await expect.poll(browserPointerLocked, { timeout: 10000 }).toBe(true);
     await expect.poll(appPointerLocked, { timeout: 5000 }).toBe(true);
 
-    await page.keyboard.press("Escape");
+    // Trigger the browser release event directly; Escape handling varies in headless Chromium.
+    await page.evaluate(async () => {
+      if (document.pointerLockElement) await document.exitPointerLock();
+    });
     await expect.poll(browserPointerLocked, { timeout: 10000 }).toBe(false);
     await expect.poll(appPointerLocked, { timeout: 5000 }).toBe(false);
   } finally {
