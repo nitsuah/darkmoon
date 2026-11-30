@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- CI: nightly journeys use the shared kit revision that runs tests and issue filing in separate jobs (nitsuah/.github#466). The live crawl tracks its own harness issue (`suite: live-crawl`).
+
 ### Changed
 
 - Tests: an end-to-end spec drags the movement joystick on a phone viewport and checks that the player moves (#598).
