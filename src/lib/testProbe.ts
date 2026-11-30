@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { testControl, resetTestControl } from "./gameInput";
+import { pointerLocked, testControl, resetTestControl } from "./gameInput";
 
 export interface TestTarget {
   id: string;
@@ -38,6 +38,8 @@ export interface DarkmoonTestProbe {
   /** Compare the firing ray with the reticle (#482); null before the camera exists. */
   getAimRays: () => AimRays | null;
   getSnapshot: () => TestSnapshot;
+  /** Whether the app observed the browser pointer-lock state. */
+  getPointerLocked: () => boolean;
   /** Aim the player's shots at a target's live position until cleared. */
   aimAt: (targetId: string) => boolean;
   /** Aim the player's shots at a fixed world point until cleared. */
@@ -88,6 +90,7 @@ export function installTestProbe(
 
   window.__darkmoonTest = {
     getSnapshot: getSnapshotFn,
+    getPointerLocked: () => pointerLocked,
     getAimRays: () => computeAimRays(),
     aimAt: (targetId) => {
       if (!findTarget(targetId)) return false;
