@@ -1,6 +1,6 @@
 import { act, render, screen } from "@testing-library/react";
 import { lazy, Suspense, type ComponentType } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import ErrorBoundary from "../components/ErrorBoundary";
 import LoadingSpinner from "../components/LoadingSpinner";
 
@@ -9,6 +9,8 @@ function deferred<T>() {
   const promise = new Promise<T>((done) => { resolve = done; });
   return { promise, resolve };
 }
+
+afterEach(() => vi.restoreAllMocks());
 
 describe("startup loading transitions", () => {
   it("stays loading while the scene dependency is pending, then becomes ready", async () => {
