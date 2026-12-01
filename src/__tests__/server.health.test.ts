@@ -219,8 +219,10 @@ describe("server health endpoint payload", () => {
     });
 
     it("returns 503 for nullish input", () => {
-      expect(healthStatusCode(null as never)).toBe(503);
-      expect(healthStatusCode(undefined as never)).toBe(503);
+      // @ts-expect-error Exercise the runtime guard with a null value outside the declared input type.
+      expect(healthStatusCode(null)).toBe(503);
+      // @ts-expect-error Exercise the runtime guard with an undefined value outside the declared input type.
+      expect(healthStatusCode(undefined)).toBe(503);
     });
   });
 });
