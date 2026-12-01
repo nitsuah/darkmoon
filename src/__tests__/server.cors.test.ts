@@ -239,6 +239,17 @@ describe("server CORS policy", () => {
       expect(callback).toHaveBeenCalledWith(null, true);
     });
 
+    it.each([undefined, null, ""])(
+      "calls back with (null, true) when origin is absent (%s)",
+      (origin) => {
+        const callback = vi.fn();
+        createOriginCallback(allowed)(origin, callback);
+
+        expect(callback).toHaveBeenCalledTimes(1);
+        expect(callback).toHaveBeenCalledWith(null, true);
+      },
+    );
+
     it("calls back with an error for a rejected origin", () => {
       const callback = vi.fn();
       createOriginCallback(allowed)("https://evil.example", callback);
