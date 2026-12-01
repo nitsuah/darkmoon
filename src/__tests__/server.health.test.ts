@@ -217,5 +217,10 @@ describe("server health endpoint payload", () => {
       expect(healthStatusCode({ status: "unknown" })).toBe(503);
       expect(healthStatusCode({})).toBe(503);
     });
+
+    it("returns 503 for nullish input", () => {
+      expect(healthStatusCode(null)).toBe(503);
+      expect(healthStatusCode(undefined)).toBe(503);
+    });
   });
 });
