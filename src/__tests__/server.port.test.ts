@@ -35,4 +35,14 @@ describe("resolvePort", () => {
   it("rejects a PORT above 65535", () => {
     expect(() => resolvePort("65536")).toThrow(/Invalid PORT/);
   });
+
+  it("trims leading/trailing whitespace around a valid port", () => {
+    expect(resolvePort(" 8080 ")).toBe(8080);
+    expect(resolvePort("\t3000\n")).toBe(3000);
+  });
+
+  it("rejects whitespace-only input", () => {
+    expect(() => resolvePort(" ")).toThrow(/Invalid PORT/);
+    expect(() => resolvePort("\t\n")).toThrow(/Invalid PORT/);
+  });
 });
