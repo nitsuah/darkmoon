@@ -243,7 +243,7 @@ describe("server CORS policy", () => {
       "calls back with (null, true) when origin is absent (%s)",
       (origin) => {
         const callback = vi.fn();
-        createOriginCallback(allowed)(origin, callback);
+        createOriginCallback(allowed)(origin as string | undefined, callback);
 
         expect(callback).toHaveBeenCalledTimes(1);
         expect(callback).toHaveBeenCalledWith(null, true);
