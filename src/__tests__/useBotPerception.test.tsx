@@ -144,17 +144,17 @@ describe("useBotPerception", () => {
   });
 
   it("returns direction zero vector when distance is zero", () => {
-  const result = mountHook({
-    botPosition: [0, 0, 0],
-    targetPosition: [0, 0, 0],
-    config: {},
+    const result = mountHook({
+      botPosition: [0, 0, 0],
+      targetPosition: [0, 0, 0],
+      config: {},
+    });
+    expect(result.direction.x).toBe(0);
+    expect(result.direction.y).toBe(0);
+    expect(result.direction.z).toBe(0);
   });
-  expect(result.direction.x).toBe(0);
-  expect(result.direction.y).toBe(0);
-  expect(result.direction.z).toBe(0);
-});
 
-it("returns isEnemy false when teams are same", () => {
+  it("returns isEnemy false when teams are same", () => {
     const result = mountHook({
       botPosition: [0, 0, 0],
       targetPosition: [5, 0, 0],
@@ -164,6 +164,24 @@ it("returns isEnemy false when teams are same", () => {
     });
     expect(result.isEnemy).toBe(false);
   });
+
+  it.each([
+    ["target team missing", "a", undefined],
+    ["bot team missing", undefined, "b"],
+    ["both teams missing", undefined, undefined],
+  ] as const)(
+    "returns isEnemy false with %s",
+    (_label, botTeam, targetTeam) => {
+      const result = mountHook({
+        botPosition: [0, 0, 0],
+        targetPosition: [5, 0, 0],
+        botTeam,
+        targetTeam,
+        config: {},
+      });
+      expect(result.isEnemy).toBe(false);
+    },
+  );
 
   it("returns hasLineOfSight true when gameState is inactive", () => {
     const result = mountHook({
@@ -180,7 +198,9 @@ it("returns isEnemy false when teams are same", () => {
       botPosition: [0, 0, 0],
       targetPosition: [5, 0, 0],
       config: {},
-      collisionSystem: { current: null } as unknown as React.RefObject<CollisionSystem>,
+      collisionSystem: {
+        current: null,
+      } as unknown as React.RefObject<CollisionSystem>,
     });
     expect(result.hasLineOfSight).toBe(true);
   });
