@@ -173,11 +173,15 @@ test.describe("aim, fire and damage", () => {
       ammo = next;
     }
 
-    // Now aim at the target, wait out the cooldown and pull again.
+    // Now aim at the target and pull again, waiting out the cooldown each time.
+    // Spread can make a single shell miss entirely, so pull several times: a
+    // broken ammo gate is then all but certain to damage the target.
     await page.evaluate((id) => window.__darkmoonTest!.aimAt(id), targetId);
     const healthBefore = await targetHealth(page, targetId);
-    await page.waitForTimeout(SHOTGUN.cooldownMs * 2);
-    await page.evaluate(() => window.__darkmoonTest!.fire());
+    for (let pull = 0; pull < 3; pull++) {
+      await page.waitForTimeout(SHOTGUN.cooldownMs * 2);
+      await page.evaluate(() => window.__darkmoonTest!.fire());
+    }
     await page.waitForTimeout(500);
 
     const after = await snapshot(page);
