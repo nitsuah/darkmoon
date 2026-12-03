@@ -49,7 +49,7 @@ function mountHook(props: {
     chaseRadius?: number;
     fireRange?: number;
   };
-}) {
+}): ReturnType<typeof useBotPerception> {
   let result: ReturnType<typeof useBotPerception> | null = null;
 
   function HookHarness() {
