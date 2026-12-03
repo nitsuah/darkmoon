@@ -22,6 +22,9 @@ type Snapshot = {
 };
 
 const SMG = { id: "smg", damage: 12, maxAmmo: 40, cooldownMs: 120 };
+// Smallest finite magazine without auto-reload: draining it stays well inside
+// the test timeout on slow software WebGL, where the SMG's 40 shots did not.
+const SHOTGUN = { id: "shotgun", maxAmmo: 6, cooldownMs: 1000 };
 // Software WebGL in the E2E container stalls the page for ~20s at a time.
 const SLOW = { timeout: 30_000 };
 
@@ -45,8 +48,11 @@ const snapshot = (page: Page): Promise<Snapshot> =>
 const targetHealth = async (page: Page, id: string) =>
   (await snapshot(page)).targets.find((t) => t.id === id)?.health ?? null;
 
-/** Start deathmatch, freeze bots, equip the SMG and put one target 4 units ahead. */
-async function setUpRange(page: Page): Promise<string> {
+/** Start deathmatch, freeze bots, equip a weapon and put one target 4 units ahead. */
+async function setUpRange(
+  page: Page,
+  weapon: { id: string; maxAmmo: number } = SMG,
+): Promise<string> {
   await page.addInitScript(() => {
     window.localStorage.setItem("darkmoon-tutorial-complete", "true");
   });
@@ -67,11 +73,11 @@ async function setUpRange(page: Page): Promise<string> {
   await page.evaluate((weaponId) => {
     const probe = window.__darkmoonTest!;
     probe.freezeBots(true);
-    // Spawn points can sit on weapon pickups, which would swap out the SMG.
+    // Spawn points can sit on weapon pickups, which would swap out the weapon.
     probe.disablePickups(true);
     probe.setLoadout(weaponId);
-  }, SMG.id);
-  await expect.poll(async () => (await snapshot(page)).ammo, SLOW).toBe(SMG.maxAmmo);
+  }, weapon.id);
+  await expect.poll(async () => (await snapshot(page)).ammo, SLOW).toBe(weapon.maxAmmo);
 
   const snap = await snapshot(page);
   const target = snap.targets.find((t) => (t.health ?? 0) > 0)!;
@@ -154,7 +160,7 @@ test.describe("aim, fire and damage", () => {
 
   test("empty magazine: a trigger pull at 0 ammo deals no damage", async ({ page }) => {
     const errors = trackPageErrors(page);
-    const targetId = await setUpRange(page);
+    const targetId = await setUpRange(page, SHOTGUN);
 
     // Drain the magazine away from the target so its health stays put.
     const start = await snapshot(page);
@@ -167,11 +173,15 @@ test.describe("aim, fire and damage", () => {
       ammo = next;
     }
 
-    // Now aim at the target, wait out the cooldown and pull again.
+    // Now aim at the target and pull again, waiting out the cooldown each time.
+    // Spread can make a single shell miss entirely, so pull several times: a
+    // broken ammo gate is then all but certain to damage the target.
     await page.evaluate((id) => window.__darkmoonTest!.aimAt(id), targetId);
     const healthBefore = await targetHealth(page, targetId);
-    await page.waitForTimeout(SMG.cooldownMs * 3);
-    await page.evaluate(() => window.__darkmoonTest!.fire());
+    for (let pull = 0; pull < 3; pull++) {
+      await page.waitForTimeout(SHOTGUN.cooldownMs * 2);
+      await page.evaluate(() => window.__darkmoonTest!.fire());
+    }
     await page.waitForTimeout(500);
 
     const after = await snapshot(page);
