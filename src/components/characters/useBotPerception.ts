@@ -41,7 +41,8 @@ export function useBotPerception({
 }: BotPerceptionProps): TargetInfo {
   const diff = new THREE.Vector3().subVectors(targetPosition, botPosition);
   const distance = diff.length();
-  const direction = distance > 0 ? diff.clone().normalize() : new THREE.Vector3(0, 0, 0);
+  const direction =
+    distance > 0 ? diff.clone().normalize() : new THREE.Vector3(0, 0, 0);
 
   const inTagRange = distance <= config.tagDistance;
   const inChaseRange = distance <= config.chaseRadius;
@@ -49,10 +50,15 @@ export function useBotPerception({
 
   let hasLineOfSight = true;
   if (collisionSystem.current && gameState.isActive) {
-    hasLineOfSight = collisionSystem.current.hasLineOfSight(botPosition, targetPosition);
+    // Same muzzle and torso heights as the bot shot check in pages/Solo/components/Bots.tsx.
+    hasLineOfSight = collisionSystem.current.hasLineOfSight(
+      botPosition.clone().setY(botPosition.y + 1.2),
+      targetPosition.clone().setY(targetPosition.y + 0.8),
+    );
   }
 
-  const isEnemy = botTeam !== undefined && targetTeam !== undefined && botTeam !== targetTeam;
+  const isEnemy =
+    botTeam !== undefined && targetTeam !== undefined && botTeam !== targetTeam;
 
   return {
     position: targetPosition.clone(),

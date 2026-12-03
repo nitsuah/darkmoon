@@ -183,6 +183,25 @@ describe("useBotPerception", () => {
     },
   );
 
+  it("checks line of sight from muzzle height to torso height", () => {
+    const heights: number[] = [];
+    mountHook({
+      botPosition: [0, 1, 0],
+      targetPosition: [0, 1, 16],
+      config: {},
+      collisionSystem: {
+        current: {
+          hasLineOfSight: (from: THREE.Vector3, to: THREE.Vector3) => {
+            heights.push(from.y, to.y);
+            return true;
+          },
+        },
+      } as unknown as React.RefObject<CollisionSystem>,
+    });
+    expect(heights[0]).toBeCloseTo(2.2);
+    expect(heights[1]).toBeCloseTo(1.8);
+  });
+
   it("returns hasLineOfSight true when gameState is inactive", () => {
     const result = mountHook({
       botPosition: [0, 0, 0],
