@@ -75,13 +75,8 @@ test.describe("input modes: desktop", () => {
     await expect.poll(browserPointerLocked, { timeout: 10_000 }).toBe(true);
     await expect.poll(appPointerLocked, { timeout: 5_000 }).toBe(true);
 
-    // Verify the probe reports pointer-locked input mode
-    await expect.poll(async () => {
-      const probe = await page.evaluate(() => window.__darkmoonTest?.getSnapshot?.());
-      return probe?.position !== null;
-    }, SLOW).toBe(true);
-
     // Move while locked (hold 'W')
+    await expect.poll(async () => Boolean((await snapshot(page)).position), SLOW).toBe(true);
     await waitForLanding(page);
     const displacement = await moveAndMeasure(page, async () => {
       await page.keyboard.down("w");
@@ -89,6 +84,7 @@ test.describe("input modes: desktop", () => {
       await page.keyboard.up("w");
     });
     expect(displacement).toBeGreaterThan(0.5);
+    expect(await appPointerLocked(), "still locked while moving").toBe(true);
 
     // Release pointer lock via browser API
     await page.evaluate(async () => {
@@ -131,10 +127,8 @@ test.describe("input modes: desktop", () => {
   });
 });
 
-test.describe.configure({ retries: 0 });
-test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
-
 test.describe("input modes: mobile", () => {
+  test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
   test.setTimeout(180_000);
 
   test("touch input and movement in phone viewport", async ({ page }) => {
