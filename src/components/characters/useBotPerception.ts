@@ -41,7 +41,7 @@ export function useBotPerception({
 }: BotPerceptionProps): TargetInfo {
   const diff = new THREE.Vector3().subVectors(targetPosition, botPosition);
   const distance = diff.length();
-  const direction = distance > 0 ? diff.clone().normalize() : new THREE.Vector3(0, 0, 1);
+  const direction = distance > 0 ? diff.clone().normalize() : new THREE.Vector3(0, 0, 0);
 
   const inTagRange = distance <= config.tagDistance;
   const inChaseRange = distance <= config.chaseRadius;
