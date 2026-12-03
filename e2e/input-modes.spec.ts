@@ -101,8 +101,10 @@ test.describe("input modes: desktop", () => {
 
     await page.addInitScript(() => {
       window.localStorage.setItem("darkmoon-tutorial-complete", "true");
-      HTMLCanvasElement.prototype.requestPointerLock = () =>
-        Promise.reject(new Error("pointer lock unavailable"));
+      HTMLCanvasElement.prototype.requestPointerLock = () => {
+        document.documentElement.dataset.lockRefused = "true";
+        return Promise.reject(new Error("pointer lock unavailable"));
+      };
     });
     await page.goto("/solo");
 
@@ -112,10 +114,13 @@ test.describe("input modes: desktop", () => {
 
     await waitForLanding(page);
 
-    // Verify pointer lock is not active
+    // The click asks for pointer lock, which is refused
+    await canvas.click();
+    await expect.poll(() => page.evaluate(() => document.documentElement.dataset.lockRefused), { timeout: 10_000 }).toBe("true");
     expect(await page.evaluate(() => document.pointerLockElement === null)).toBe(true);
+    expect(await page.evaluate(() => window.__darkmoonTest?.getPointerLocked() ?? false)).toBe(false);
 
-    // Move with keyboard (hold 'W')
+    // Keyboard movement still works
     const displacement = await moveAndMeasure(page, async () => {
       await page.keyboard.down("w");
       await page.waitForTimeout(1_500);
