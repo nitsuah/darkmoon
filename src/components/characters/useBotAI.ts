@@ -7,6 +7,7 @@ import { GameState } from "../GameManager";
 import { createTagLogger } from "../../lib/utils/logger";
 import { SPAWN_POINTS } from "../../lib/constants/spawnPoints";
 import * as gameInput from "../../lib/gameInput";
+import { applyBotMove } from "./botMovement";
 
 /**
  * Secure random utility for game mechanics (non-cryptographic).
@@ -321,18 +322,7 @@ export function useBotAI({
           botPos.z + direction.z * fleeSpeed * delta,
         );
 
-        // Check collision with environment
-        if (collisionSystem.current) {
-          const resolved = collisionSystem.current.checkCollision(
-            currentPos,
-            newPos,
-          );
-          botPos.x = resolved.x;
-          botPos.z = resolved.z;
-        } else {
-          botPos.x = newPos.x;
-          botPos.z = newPos.z;
-        }
+        applyBotMove(botPos, currentPos, newPos, collisionSystem.current);
 
         // Rotate bot to face away from target
         const angle = Math.atan2(direction.x, direction.z);
@@ -571,17 +561,7 @@ export function useBotAI({
             botPos.z + direction.z * config.botSpeed * delta,
           );
 
-          if (collisionSystem.current) {
-            const resolved = collisionSystem.current.checkCollision(
-              currentPos,
-              newPos,
-            );
-            botPos.x = resolved.x;
-            botPos.z = resolved.z;
-          } else {
-            botPos.x = newPos.x;
-            botPos.z = newPos.z;
-          }
+          applyBotMove(botPos, currentPos, newPos, collisionSystem.current);
 
           const angle = Math.atan2(direction.x, direction.z);
           meshRef.current.rotation.y = angle;
