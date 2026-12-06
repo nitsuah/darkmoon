@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-- CI: run Semgrep on PRs and weekly; run Gitleaks on PRs and weekly, with the weekly scan covering full Git history via the pinned shared workflow.
+- CI: run Semgrep against PRs and the current tree on a weekly schedule; run Gitleaks on PRs and scan full Git history weekly via the pinned shared workflow.
 
 - Tests: the empty-magazine aim/fire spec drains the 6-shell shotgun instead of the 40-round SMG, so it fits its timeout on slow CI runners.
 
