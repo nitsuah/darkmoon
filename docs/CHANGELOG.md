@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- CI: add scheduled full-history Gitleaks and Semgrep secret scanning through the shared security workflow.
+
 - Tests: the empty-magazine aim/fire spec drains the 6-shell shotgun instead of the 40-round SMG, so it fits its timeout on slow CI runners.
 
 - CI: nightly journeys pin moved to nitsuah/.github#472: if the report upload fails, no issues are filed or closed.
