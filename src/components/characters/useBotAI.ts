@@ -8,6 +8,7 @@ import { createTagLogger } from "../../lib/utils/logger";
 import { SPAWN_POINTS } from "../../lib/constants/spawnPoints";
 import * as gameInput from "../../lib/gameInput";
 import { applyBotMove } from "./botMovement";
+import { useBotCombat } from "./useBotCombat";
 
 /**
  * Secure random utility for game mechanics (non-cryptographic).
@@ -25,17 +26,6 @@ const tagDebug = createTagLogger("BotAI");
 // Flee speed multiplier for non-IT bots - intentionally slower (70%) so IT bot can catch them
 // This makes the game more playable by allowing the chasing bot to successfully tag fleeing bots
 const FLEE_SPEED_MULTIPLIER = 0.7;
-
-// How often the bot retries a tag attempt while in range. The actual tag
-// cooldown/freeze rules are enforced authoritatively by GameManager.tagPlayer,
-// so this only needs to be short enough to avoid stalling once that cooldown
-// elapses (it is intentionally much shorter than GameManager's cooldowns).
-const TAG_RETRY_INTERVAL_MS = 200;
-
-// How often the bot retries firing while in range. The actual weapon
-// cooldown is enforced authoritatively by the parent's WeaponManager (same
-// pattern as TAG_RETRY_INTERVAL_MS vs GameManager's tag cooldowns).
-const FIRE_RETRY_INTERVAL_MS = 200;
 
 export interface BotConfig {
   botSpeed: number;
@@ -109,8 +99,6 @@ export function useBotAI({
   config,
   meshRef,
 }: BotAIProps): BotAIRefs {
-  const lastTagTime = useRef(0);
-  const lastFireTime = useRef(0);
   const isPausedAfterTag = useRef(false);
   const pauseEndTime = useRef(0);
   const lastGotTaggedTimestamp = useRef(0);
@@ -120,9 +108,10 @@ export function useBotAI({
     new THREE.Vector3(...config.initialPosition),
   );
   const POSITION_UPDATE_THRESHOLD = 0.01; // Only update if moved > 1cm
-  const isSprintingRef = useRef(false);
-  const sprintEndTime = useRef(0);
-  const nextSprintTime = useRef(0);
+
+  const { updateSprint, attemptTag, fireAtTarget, isSprintingRef } =
+    useBotCombat({ config, onTagTarget, onFireAtTarget });
+
   // Obstacle avoidance: track consecutive stuck frames and jitter direction.
   const stuckFrames = useRef(0);
   const steerSign = useRef(1); // +1 or -1 lateral offset direction
@@ -212,16 +201,7 @@ export function useBotAI({
       // Bot is IT - chase target
       if (distance > config.tagDistance) {
         // Sprint burst logic - IT bot sprints more aggressively
-        if (now >= nextSprintTime.current && !isSprintingRef.current) {
-          isSprintingRef.current = true;
-          sprintEndTime.current = now + config.sprintDuration;
-          nextSprintTime.current =
-            now + config.sprintDuration + config.sprintCooldown;
-          tagDebug(`🤖 ${config.label} SPRINT BURST started!`);
-        } else if (isSprintingRef.current && now >= sprintEndTime.current) {
-          isSprintingRef.current = false;
-          tagDebug(`🤖 ${config.label} sprint ended - cooling down`);
-        }
+        updateSprint(now);
 
         // IT bot moves at sprint speed (faster to catch prey)
         const currentSpeed = isSprintingRef.current
@@ -288,15 +268,11 @@ export function useBotAI({
         // Rotate bot to face target
         const angle = Math.atan2(direction.x, direction.z);
         meshRef.current.rotation.y = angle;
-      } else if (now - lastTagTime.current > TAG_RETRY_INTERVAL_MS) {
+      } else {
         // In range - attempt to tag. GameManager.tagPlayer is the
         // authoritative gate (cooldowns/freeze), so just retry on a short
         // interval until it succeeds.
-        tagDebug(
-          `🤖 ${config.label} ATTEMPTING TAG! Distance: ${distance.toFixed(2)}`,
-        );
-        lastTagTime.current = now;
-        onTagTarget();
+        attemptTag(now, distance);
       }
     } else if (
       targetIsIt &&
@@ -409,10 +385,7 @@ export function useBotAI({
         }
       } else {
         // In range - fire and strafe laterally to dodge.
-        if (now - lastFireTime.current > FIRE_RETRY_INTERVAL_MS) {
-          lastFireTime.current = now;
-          onFireAtTarget?.();
-        }
+        fireAtTarget(now);
 
         // Maintain a minimum distance to avoid clumping
         const minDistance = fireRange * 0.5;
@@ -486,11 +459,9 @@ export function useBotAI({
       if (
         targetTeam !== undefined &&
         targetTeam !== team &&
-        distance <= (config.fireRange ?? 10) &&
-        now - lastFireTime.current > FIRE_RETRY_INTERVAL_MS
+        distance <= (config.fireRange ?? 10)
       ) {
-        lastFireTime.current = now;
-        onFireAtTarget?.();
+        fireAtTarget(now);
       }
 
       // Carrying the enemy flag - head home to capture it. Otherwise grab
