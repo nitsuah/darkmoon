@@ -26,8 +26,8 @@ jobs:
     with:
       kit-ref: 726c4d62ed58d3c98737cebf569395a0fbb19176
       suite: live-crawl # tracks its harness issue apart from the journeys
-      # Keep in step with @playwright/test in package.json (1.65.1).
-      image: mcr.microsoft.com/playwright:v1.65.1-jammy
+      # Keep in step with @playwright/test in package.json (1.66.0).
+      image: mcr.microsoft.com/playwright:v1.66.0-jammy
       setup: npm ci --no-audit --no-fund
       command: npx playwright test -c config/playwright.live.config.ts
       repro: npm ci && npx playwright install chromium && npx playwright test -c config/playwright.live.config.ts
