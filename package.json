@@ -39,7 +39,10 @@
     "follow-redirects": "^1.16.2",
     "engine.io": "^6.6.12",
     "ws@7": "7.5.14",
-    "ws@8": "8.23.1"
+    "ws@8": "8.23.1",
+    "@reown/appkit": {
+      "semver": "^7.8.6"
+    }
   },
   "dependencies": {
     "@splinetool/react-spline": "^4.2.0",
