@@ -1,3 +1,4 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 import { usePointerTouchInput } from "../lib/hooks/usePointerTouchInput";
 import * as gameInput from "../lib/gameInput";
