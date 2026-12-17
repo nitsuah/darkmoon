@@ -7,7 +7,7 @@ import { GameState } from "../GameManager";
 import { createTagLogger } from "../../lib/utils/logger";
 import { SPAWN_POINTS } from "../../lib/constants/spawnPoints";
 import * as gameInput from "../../lib/gameInput";
-import { applyBotMove } from "./botMovement";
+import { applyBotMove, applyBotMoveWithStuckDetection } from "./botMovement";
 import { useBotCombat } from "./useBotCombat";
 
 /**
@@ -235,34 +235,17 @@ export function useBotAI({
           botPos.z + direction.z * currentSpeed * delta,
         );
 
-        // Check collision with environment
-        if (collisionSystem.current) {
-          const resolved = collisionSystem.current.checkCollision(
-            currentPos,
-            newPos,
-          );
-          // Detect stuck: resolved stayed at currentPos despite intended movement.
-          const actualMove =
-            Math.abs(resolved.x - currentPos.x) +
-            Math.abs(resolved.z - currentPos.z);
-          const intendedMove =
-            Math.abs(newPos.x - currentPos.x) +
-            Math.abs(newPos.z - currentPos.z);
-          if (intendedMove > 0.01 && actualMove < intendedMove * 0.15) {
-            stuckFrames.current++;
-            if (stuckFrames.current >= 3) {
-              stuckFrames.current = 0;
-              steerSign.current = secureRandom() < 0.5 ? 1 : -1;
-              steerFramesLeft.current = 25;
-            }
-          } else {
-            stuckFrames.current = 0;
-          }
-          botPos.x = resolved.x;
-          botPos.z = resolved.z;
-        } else {
-          botPos.x = newPos.x;
-          botPos.z = newPos.z;
+        // Check collision with environment and detect stuck
+        const stuck = applyBotMoveWithStuckDetection(
+          botPos,
+          currentPos,
+          newPos,
+          collisionSystem.current,
+          stuckFrames,
+        );
+        if (stuck) {
+          steerSign.current = secureRandom() < 0.5 ? 1 : -1;
+          steerFramesLeft.current = 25;
         }
 
         // Rotate bot to face target
@@ -356,32 +339,17 @@ export function useBotAI({
           botPos.z + direction.z * config.botSpeed * delta,
         );
 
-        if (collisionSystem.current) {
-          const resolved = collisionSystem.current.checkCollision(
-            currentPos,
-            newPos,
-          );
-          const actualMove =
-            Math.abs(resolved.x - currentPos.x) +
-            Math.abs(resolved.z - currentPos.z);
-          const intendedMove =
-            Math.abs(newPos.x - currentPos.x) +
-            Math.abs(newPos.z - currentPos.z);
-          if (intendedMove > 0.01 && actualMove < intendedMove * 0.15) {
-            stuckFrames.current++;
-            if (stuckFrames.current >= 3) {
-              stuckFrames.current = 0;
-              steerSign.current = secureRandom() < 0.5 ? 1 : -1;
-              steerFramesLeft.current = 25;
-            }
-          } else {
-            stuckFrames.current = 0;
-          }
-          botPos.x = resolved.x;
-          botPos.z = resolved.z;
-        } else {
-          botPos.x = newPos.x;
-          botPos.z = newPos.z;
+        // Check collision with environment and detect stuck
+        const stuck = applyBotMoveWithStuckDetection(
+          botPos,
+          currentPos,
+          newPos,
+          collisionSystem.current,
+          stuckFrames,
+        );
+        if (stuck) {
+          steerSign.current = secureRandom() < 0.5 ? 1 : -1;
+          steerFramesLeft.current = 25;
         }
       } else {
         // In range - fire and strafe laterally to dodge.
