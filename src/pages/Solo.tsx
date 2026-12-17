@@ -119,7 +119,6 @@ const Solo: React.FC = () => {
   const { chatMessages, chatVisible, setChatVisible, addChatMessage } =
     useChatMessages();
   const { mouseControls, setMouseControls } = useMouseControls();
-  const canvasRef = useRef<HTMLCanvasElement>(null);
   const { notifications, addNotification } = useNotifications();
   const [gameState, setGameState] = useState<GameState>({
     mode: "none",
@@ -277,7 +276,7 @@ const Solo: React.FC = () => {
   }, [chatVisible, botDebugMode, setChatVisible, setKeyState]);
 
   // Mouse + touch controls (extracted hook)
-  usePointerTouchInput(setMouseControls, isMobileDevice, chatVisible, isPaused, canvasRef);
+  usePointerTouchInput(setMouseControls, isMobileDevice, chatVisible, isPaused);
 
   // --- Extracted hooks ---
 
@@ -477,7 +476,6 @@ const Solo: React.FC = () => {
         bot4GotTagged={bot4GotTagged}
         BOT1_CONFIG={BOT1_CONFIG}
         BOT2_CONFIG={BOT2_CONFIG}
-        canvasRef={canvasRef}
         BOT3_CONFIG={BOT3_CONFIG}
         BOT4_CONFIG={BOT4_CONFIG}
       />

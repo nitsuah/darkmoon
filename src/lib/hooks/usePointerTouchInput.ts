@@ -1,16 +1,15 @@
-import { useEffect } from "react";
-import type { MouseControls } from "../gameInput";
+import { useEffect, type Dispatch, type SetStateAction } from "react";
+import type { MouseControls } from "./useMouseControls";
 import * as gameInput from "../gameInput";
-import { createTagLogger } from "../lib/utils/logger";
+import { createTagLogger } from "../utils/logger";
 
 const tagDebug = createTagLogger("PointerTouch");
 
 export function usePointerTouchInput(
-  setMouseControls: (v: MouseControls) => void,
+  setMouseControls: Dispatch<SetStateAction<MouseControls>>,
   isMobile: boolean,
   chatVisible: boolean,
   isPaused: boolean,
-  canvasRef: React.RefObject<HTMLCanvasElement>,
 ) {
   useEffect(() => {
     let lastMouseUpdate = 0;
@@ -62,7 +61,7 @@ export function usePointerTouchInput(
         middleClick: e.button === 1 ? true : prev.middleClick,
       }));
       if (!document.pointerLockElement) {
-        const canvas = canvasRef.current || document.querySelector("canvas");
+        const canvas = document.querySelector("canvas");
         Promise.resolve(canvas?.requestPointerLock()).catch((error) =>
           tagDebug(`Pointer lock refused: ${String(error)}`),
         );
@@ -144,5 +143,5 @@ export function usePointerTouchInput(
       window.removeEventListener("touchcancel", onTouchEnd);
       window.removeEventListener("pointerlockchange", onPointerLockChange);
     };
-  }, [canvasRef, chatVisible, isPaused, isMobile, setMouseControls]);
+  }, [chatVisible, isPaused, isMobile, setMouseControls]);
 }
