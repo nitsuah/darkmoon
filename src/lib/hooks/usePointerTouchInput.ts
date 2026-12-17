@@ -7,9 +7,6 @@ const tagDebug = createTagLogger("PointerTouch");
 
 export function usePointerTouchInput(
   setMouseControls: Dispatch<SetStateAction<MouseControls>>,
-  isMobile: boolean,
-  chatVisible: boolean,
-  isPaused: boolean,
 ) {
   useEffect(() => {
     let lastMouseUpdate = 0;
@@ -79,7 +76,7 @@ export function usePointerTouchInput(
           ?.closest(".joystick-container"),
       );
 
-    const onTouchStart = (e: TouchEvent) => {
+    const onTouchStart = (e: globalThis.TouchEvent) => {
       if (isOnJoystick(e.touches)) return;
       Array.from(e.touches).forEach((t) => {
         activeTouches[t.identifier] = { x: t.clientX, y: t.clientY };
@@ -89,7 +86,7 @@ export function usePointerTouchInput(
       }
     };
 
-    const onTouchMove = (e: TouchEvent) => {
+    const onTouchMove = (e: globalThis.TouchEvent) => {
       const now = Date.now();
       if (now - lastTouchUpdate < INTERVAL) return;
       lastTouchUpdate = now;
@@ -108,7 +105,7 @@ export function usePointerTouchInput(
       }
     };
 
-    const onTouchEnd = (e: TouchEvent) => {
+    const onTouchEnd = (e: globalThis.TouchEvent) => {
       const ids = Array.from(e.touches).map((t) => t.identifier);
       const next: typeof activeTouches = {};
       ids.forEach((id) => {
@@ -129,7 +126,7 @@ export function usePointerTouchInput(
     window.addEventListener("touchmove", onTouchMove, { passive: true });
     window.addEventListener("touchend", onTouchEnd, { passive: true });
     window.addEventListener("touchcancel", onTouchEnd, { passive: true });
-    window.addEventListener("pointerlockchange", onPointerLockChange);
+    document.addEventListener("pointerlockchange", onPointerLockChange);
 
     return () => {
       window.removeEventListener("mousedown", onMouseDownWithLock);
@@ -141,7 +138,9 @@ export function usePointerTouchInput(
       window.removeEventListener("touchmove", onTouchMove);
       window.removeEventListener("touchend", onTouchEnd);
       window.removeEventListener("touchcancel", onTouchEnd);
-      window.removeEventListener("pointerlockchange", onPointerLockChange);
+      document.removeEventListener("pointerlockchange", onPointerLockChange);
+      if (document.pointerLockElement) document.exitPointerLock();
+      gameInput.resetTransientInput();
     };
-  }, [chatVisible, isPaused, isMobile, setMouseControls]);
+  }, [setMouseControls]);
 }

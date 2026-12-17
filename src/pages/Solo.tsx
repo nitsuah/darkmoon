@@ -276,7 +276,7 @@ const Solo: React.FC = () => {
   }, [chatVisible, botDebugMode, setChatVisible, setKeyState]);
 
   // Mouse + touch controls (extracted hook)
-  usePointerTouchInput(setMouseControls, isMobileDevice, chatVisible, isPaused);
+  usePointerTouchInput(setMouseControls);
 
   // --- Extracted hooks ---
 

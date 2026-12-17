@@ -12,7 +12,7 @@ const baseControls = {
 describe("usePointerTouchInput", () => {
   it("clears only the released button on mouseup", () => {
     const setMouseControls = vi.fn();
-    renderHook(() => usePointerTouchInput(setMouseControls, false, false, false));
+    renderHook(() => usePointerTouchInput(setMouseControls));
 
     window.dispatchEvent(new MouseEvent("mouseup", { button: 0 }));
 
@@ -28,7 +28,7 @@ describe("usePointerTouchInput", () => {
   it("removes its mouseup listener on unmount", () => {
     const setMouseControls = vi.fn();
     const { unmount } = renderHook(() =>
-      usePointerTouchInput(setMouseControls, false, false, false),
+      usePointerTouchInput(setMouseControls),
     );
     unmount();
 
