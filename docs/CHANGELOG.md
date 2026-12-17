@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Refactor: extract gallery target helpers (ROWS, TargetDef, buildTargetDefs, TARGET_DEFS, TargetState, computeGalleryAward, FIRST_TARGET_ID, pickTargetToRaise, makeTargetState, secureRandom) into `src/pages/Solo/components/galleryTargets.ts` (#641).
+
 - CI: bump the Playwright image pin in the journeys and live-crawl workflows to v1.66.0 to match the lockfile.
 
 - CI: run Semgrep against PRs and the current tree on a weekly schedule; run Gitleaks on PRs and scan full Git history weekly via the pinned shared workflow.
