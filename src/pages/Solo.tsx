@@ -51,6 +51,7 @@ import { useMobileDetection } from "../lib/hooks/useMobileDetection";
 import { useRockPositions } from "../lib/hooks/useRockPositions";
 import { useQualitySettings } from "../lib/hooks/useQualitySettings";
 import { useMouseControls } from "../lib/hooks/useMouseControls";
+import { usePointerTouchInput } from "../lib/hooks/usePointerTouchInput";
 import * as gameInput from "../lib/gameInput";
 import {
   useChatMessages,
@@ -118,6 +119,7 @@ const Solo: React.FC = () => {
   const { chatMessages, chatVisible, setChatVisible, addChatMessage } =
     useChatMessages();
   const { mouseControls, setMouseControls } = useMouseControls();
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const { notifications, addNotification } = useNotifications();
   const [gameState, setGameState] = useState<GameState>({
     mode: "none",
@@ -274,147 +276,8 @@ const Solo: React.FC = () => {
     };
   }, [chatVisible, botDebugMode, setChatVisible, setKeyState]);
 
-  // Mouse + touch controls
-  useEffect(() => {
-    let lastMouseUpdate = 0;
-    let activeTouches: { [key: number]: { x: number; y: number } } = {};
-    let lastTouchUpdate = 0;
-    const INTERVAL = 16;
-
-    const onMouseUp = (e: MouseEvent) =>
-      setMouseControls((prev) => ({
-        ...prev,
-        leftClick: e.button === 0 ? false : prev.leftClick,
-        rightClick: e.button === 2 ? false : prev.rightClick,
-        middleClick: e.button === 1 ? false : prev.middleClick,
-      }));
-
-    const onMouseMove = (e: MouseEvent) => {
-      // Accumulate raw pointer-lock deltas for camera (consumed by PlayerCamera each frame)
-      if (document.pointerLockElement) {
-        gameInput.mouseMovement.dx += e.movementX;
-        gameInput.mouseMovement.dy += e.movementY;
-      }
-      const now = Date.now();
-      if (now - lastMouseUpdate < INTERVAL) return;
-      lastMouseUpdate = now;
-      setMouseControls((prev) => ({
-        ...prev,
-        mouseX: e.clientX,
-        mouseY: e.clientY,
-      }));
-    };
-
-    const onWheel = (e: WheelEvent) => {
-      e.preventDefault();
-      if (e.altKey) {
-        // Alt + scroll: zoom camera
-        gameInput.cameraZoom.delta += e.deltaY > 0 ? 0.5 : -0.5;
-      } else {
-        // Plain scroll: cycle weapons (+1 = next, -1 = prev)
-        gameInput.weaponScrollInput.direction = e.deltaY > 0 ? 1 : -1;
-      }
-    };
-
-    const onPointerLockChange = () => {
-      gameInput.setPointerLocked(document.pointerLockElement != null);
-    };
-
-    const onMouseDownWithLock = (e: MouseEvent) => {
-      setMouseControls((prev) => ({
-        ...prev,
-        leftClick: e.button === 0 ? true : prev.leftClick,
-        rightClick: e.button === 2 ? true : prev.rightClick,
-        middleClick: e.button === 1 ? true : prev.middleClick,
-      }));
-      // Request pointer lock on first click inside the game canvas
-      if (!document.pointerLockElement) {
-        const canvas = document.querySelector("canvas");
-        // Browsers reject the lock in some frames and right after Esc; ignore it.
-        Promise.resolve(canvas?.requestPointerLock()).catch((error) =>
-          tagDebug(`Pointer lock refused: ${String(error)}`),
-        );
-      }
-    };
-
-    const onContextMenu = (e: MouseEvent) => e.preventDefault();
-
-    const isOnJoystick = (
-      touches: ArrayLike<{ clientX: number; clientY: number }>,
-    ) =>
-      Array.from(touches).some((t) =>
-        document
-          .elementFromPoint(t.clientX, t.clientY)
-          ?.closest(".joystick-container"),
-      );
-
-    const onTouchStart = (e: globalThis.TouchEvent) => {
-      if (isOnJoystick(e.touches)) return;
-      Array.from(e.touches).forEach((t) => {
-        activeTouches[t.identifier] = { x: t.clientX, y: t.clientY };
-      });
-      if (Object.keys(activeTouches).length >= 2) {
-        setMouseControls((prev) => ({ ...prev, rightClick: true }));
-      }
-    };
-
-    const onTouchMove = (e: globalThis.TouchEvent) => {
-      const now = Date.now();
-      if (now - lastTouchUpdate < INTERVAL) return;
-      lastTouchUpdate = now;
-      if (isOnJoystick(e.touches)) return;
-      Array.from(e.touches).forEach((t) => {
-        activeTouches[t.identifier] = { x: t.clientX, y: t.clientY };
-      });
-      if (Object.keys(activeTouches).length >= 2) {
-        const first = e.touches[0];
-        setMouseControls((prev) => ({
-          ...prev,
-          mouseX: first.clientX,
-          mouseY: first.clientY,
-          rightClick: true,
-        }));
-      }
-    };
-
-    const onTouchEnd = (e: globalThis.TouchEvent) => {
-      const ids = Array.from(e.touches).map((t) => t.identifier);
-      const next: typeof activeTouches = {};
-      ids.forEach((id) => {
-        if (activeTouches[id]) next[id] = activeTouches[id];
-      });
-      activeTouches = next;
-      if (Object.keys(activeTouches).length < 2) {
-        setMouseControls((prev) => ({ ...prev, rightClick: false }));
-      }
-    };
-
-    window.addEventListener("mousedown", onMouseDownWithLock);
-    window.addEventListener("mouseup", onMouseUp);
-    window.addEventListener("mousemove", onMouseMove);
-    window.addEventListener("contextmenu", onContextMenu);
-    window.addEventListener("wheel", onWheel, { passive: false });
-    window.addEventListener("touchstart", onTouchStart, { passive: true });
-    window.addEventListener("touchmove", onTouchMove, { passive: true });
-    window.addEventListener("touchend", onTouchEnd, { passive: true });
-    window.addEventListener("touchcancel", onTouchEnd, { passive: true });
-    document.addEventListener("pointerlockchange", onPointerLockChange);
-
-    return () => {
-      window.removeEventListener("mousedown", onMouseDownWithLock);
-      window.removeEventListener("mouseup", onMouseUp);
-      window.removeEventListener("mousemove", onMouseMove);
-      window.removeEventListener("contextmenu", onContextMenu);
-      window.removeEventListener("wheel", onWheel);
-      window.removeEventListener("touchstart", onTouchStart);
-      window.removeEventListener("touchmove", onTouchMove);
-      window.removeEventListener("touchend", onTouchEnd);
-      window.removeEventListener("touchcancel", onTouchEnd);
-      document.removeEventListener("pointerlockchange", onPointerLockChange);
-      if (document.pointerLockElement) document.exitPointerLock();
-      gameInput.resetTransientInput();
-    };
-  }, [setMouseControls]);
+  // Mouse + touch controls (extracted hook)
+  usePointerTouchInput(setMouseControls, isMobileDevice, chatVisible, isPaused, canvasRef);
 
   // --- Extracted hooks ---
 
@@ -614,6 +477,7 @@ const Solo: React.FC = () => {
         bot4GotTagged={bot4GotTagged}
         BOT1_CONFIG={BOT1_CONFIG}
         BOT2_CONFIG={BOT2_CONFIG}
+        canvasRef={canvasRef}
         BOT3_CONFIG={BOT3_CONFIG}
         BOT4_CONFIG={BOT4_CONFIG}
       />
