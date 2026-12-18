@@ -1,6 +1,6 @@
 import * as React from "react";
 import { KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_R, KEY_TAB } from "../../components/utils";
-import type { GameManager } from "../../../components/GameManager";
+import type { GameManager } from "@/components/GameManager";
 
 export const WEAPON_CYCLE_ORDER = [
   "laser",

@@ -1,6 +1,5 @@
 import * as React from "react";
-
-import type { GameManager } from "../../../components/GameManager";
+import type { GameManager } from "@/components/GameManager";
 
 export interface UseWeaponAmmoProps {
   /** Game manager for player state updates */

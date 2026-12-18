@@ -2,9 +2,9 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 import * as THREE from "three";
 import { usePlayerWeaponFire } from "../usePlayerWeaponFire";
-import GameManager from "../../../components/GameManager";
-import { CollisionSystem } from "../../../components/CollisionSystem";
-import { WeaponManager } from "../../../components/combat/WeaponManager";
+import GameManager from "@/components/GameManager";
+import { CollisionSystem } from "@/components/CollisionSystem";
+import { WeaponManager } from "@/components/combat/WeaponManager";
 
 const playWeaponFireSound = vi.fn();
 const playHitSound = vi.fn();
