@@ -17,7 +17,7 @@ describe("useWeaponAmmo", () => {
     const { result } = renderHook(() =>
       useWeaponAmmo({
         gameManager,
-        weaponManager,
+        weaponManager: weaponManager as any,
         shooterId: "shooter",
       }),
     );
@@ -51,7 +51,7 @@ describe("useWeaponAmmo", () => {
     const { result } = renderHook(() =>
       useWeaponAmmo({
         gameManager,
-        weaponManager,
+        weaponManager: weaponManager as any,
         shooterId: "shooter",
       }),
     );
@@ -67,7 +67,7 @@ describe("useWeaponAmmo", () => {
     const { result } = renderHook(() =>
       useWeaponAmmo({
         gameManager: null,
-        weaponManager,
+        weaponManager: weaponManager as any,
         shooterId: "shooter",
       }),
     );
@@ -84,7 +84,7 @@ describe("useWeaponAmmo", () => {
     const { result } = renderHook(() =>
       useWeaponAmmo({
         gameManager,
-        weaponManager,
+        weaponManager: weaponManager as any,
         shooterId: "shooter",
       }),
     );
@@ -105,7 +105,7 @@ describe("useWeaponAmmo", () => {
     const { result } = renderHook(() =>
       useWeaponAmmo({
         gameManager,
-        weaponManager,
+        weaponManager: weaponManager as any,
         shooterId: "shooter",
       }),
     );
@@ -127,7 +127,7 @@ describe("useWeaponAmmo", () => {
     const { result } = renderHook(() =>
       useWeaponAmmo({
         gameManager,
-        weaponManager,
+        weaponManager: weaponManager as any,
         shooterId: "shooter",
       }),
     );

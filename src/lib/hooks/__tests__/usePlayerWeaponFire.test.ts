@@ -79,8 +79,8 @@ describe("usePlayerWeaponFire", () => {
   }> = {}) => ({
     cameraPosition,
     camera,
-    meshRef,
-    laserBeamRef,
+    meshRef: { current: meshRef.current },
+    laserBeamRef: { current: laserBeamRef.current! },
     laserBeamHideAtRef,
     beamMeshRef,
     beamGlowRef,
