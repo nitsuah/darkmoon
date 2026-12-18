@@ -110,28 +110,7 @@ export const PlayerWeapon = React.memo(
     collisionSystemRef,
     isPlayerFrozenRef,
   }: PlayerWeaponProps) => {
-    // Weapon fire/reload logic (laser, shotgun, smg, rocket, grenade, camera shake, muzzle flash, laser beam VFX)
-    usePlayerWeaponFire({
-      meshRef,
-      cameraHorizontal,
-      mouseControls,
-      keysPressedRef,
-      socketClient,
-      currentPlayerId,
-      gameManager,
-      isPaused,
-      weaponManagerRef,
-      laserBeamRef,
-      laserBeamHideAtRef,
-      beamMeshRef,
-      beamGlowRef,
-      muzzleFlashRef,
-      muzzleFlashHideAtRef,
-      cameraShakeRef,
-      canAct,
-      collisionSystemRef,
-      isPlayerFrozenRef,
-    });
+    const myId = socketClient?.id || currentPlayerId;
 
     // Listen for perfect-reload event dispatched by ReloadMeter
     React.useEffect(() => {
@@ -246,9 +225,11 @@ export const PlayerWeapon = React.memo(
       probeEquip: null,
     });
 
+    const myId = socketClient?.id || currentPlayerId;
+
     const { syncAmmo } = useWeaponAmmo({
       gameManager,
-      weaponManager: weaponManagerRef.current!,
+      weaponManager: weaponManagerRef.current as any,
       shooterId: myId,
     });
 
