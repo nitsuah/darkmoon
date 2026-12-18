@@ -12,13 +12,13 @@ export interface UsePlayerWeaponFireProps {
   /** Player mesh ref for fire origin */
   meshRef: React.RefObject<THREE.Group | null>;
   /** Laser beam ref for visual effect */
-  laserBeamRef: React.RefObject<THREE.Group>;
+  laserBeamRef: React.RefObject<THREE.Group | null>;
   /** Laser beam hide timestamp ref */
   laserBeamHideAtRef: React.RefObject<number>;
   /** Beam mesh ref */
-  beamMeshRef: React.RefObject<THREE.Mesh>;
+  beamMeshRef: React.RefObject<THREE.Mesh | null>;
   /** Beam glow ref */
-  beamGlowRef: React.RefObject<THREE.Mesh>;
+  beamGlowRef: React.RefObject<THREE.Mesh | null>;
   /** Muzzle flash ref */
   muzzleFlashRef: React.RefObject<THREE.PointLight | null>;
   /** Muzzle flash hide timestamp ref */

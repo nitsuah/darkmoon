@@ -1,8 +1,10 @@
 import * as React from "react";
 
+import type { GameManager } from "../../../components/GameManager";
+
 export interface UseWeaponAmmoProps {
   /** Game manager for player state updates */
-  gameManager: { updatePlayer: (id: string, data: unknown) => void } | null;
+  gameManager: GameManager | null;
   /** Weapon manager for ammo/reserve queries */
   weaponManager: {
     getEquipped: () => { id: string } | null;
