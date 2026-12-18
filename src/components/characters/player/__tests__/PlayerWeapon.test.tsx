@@ -7,6 +7,9 @@ import WeaponManager from "@/components/combat/WeaponManager";
 import CollisionSystem from "@/components/CollisionSystem";
 import * as THREE from "three";
 
+// vi is available globally via vitest/globals in tsconfig, but import for TypeScript
+import type {} from "vitest/globals";
+
 vi.mock("@/lib/hooks/usePlayerWeaponFire", () => ({
   usePlayerWeaponFire: vi.fn(() => ({ fire: vi.fn() })),
 }));
