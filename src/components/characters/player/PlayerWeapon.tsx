@@ -316,7 +316,6 @@ export const PlayerWeapon = React.memo(
 
       // Continuously sync reload progress + reserve ammo
       syncAmmo();
->>>>>>> Stashed changes
     });
 
     return null;
