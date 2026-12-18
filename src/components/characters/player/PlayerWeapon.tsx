@@ -1,5 +1,6 @@
 import * as React from "react";
 import * as THREE from "three";
+import { useFrame } from "@react-three/fiber";
 import type { GameManager } from "../../../components/GameManager";
 import type { WeaponManager } from "../../../components/combat/WeaponManager";
 import { CollisionSystem } from "../../../components/CollisionSystem";

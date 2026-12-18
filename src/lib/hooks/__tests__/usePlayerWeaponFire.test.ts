@@ -58,12 +58,19 @@ describe("usePlayerWeaponFire", () => {
     });
 
     meshRef = { current: new THREE.Group() };
-    meshRef.current.position.set(0, 0, 0); // Mesh at ground level, fire() adds +1
+    meshRef.current.position.set(0, 0, 0);
+    // Ensure meshRef.current is not null for type checking
+    if (!meshRef.current) {
+      throw new Error("meshRef.current should not be null");
+    } // Mesh at ground level, fire() adds +1
 
     laserBeamRef = { current: new THREE.Group() };
     laserBeamHideAtRef = { current: 0 };
     beamMeshRef = { current: new THREE.Mesh() };
     beamGlowRef = { current: new THREE.Mesh() };
+    // Ensure these refs are not null for type checking
+    if (!beamMeshRef.current) throw new Error("beamMeshRef.current should not be null");
+    if (!beamGlowRef.current) throw new Error("beamGlowRef.current should not be null");
     muzzleFlashRef = { current: new THREE.PointLight() };
     muzzleFlashHideAtRef = { current: 0 };
     cameraShakeRef = { current: new THREE.Vector3() };
@@ -79,8 +86,8 @@ describe("usePlayerWeaponFire", () => {
   }> = {}) => ({
     cameraPosition,
     camera,
-    meshRef: { current: meshRef.current },
-    laserBeamRef: { current: laserBeamRef.current! },
+    meshRef,
+    laserBeamRef,
     laserBeamHideAtRef,
     beamMeshRef,
     beamGlowRef,
