@@ -91,7 +91,7 @@ describe("useWeaponSwitch", () => {
 
     weaponManager.equip("laser");
 
-    keysPressedRef.current = { tab: true };
+    keysPressedRef.current = { "tab": true };
     prevKeyRefs.prevKeyTabRef.current = false;
     act(() => {
       result.current.handleKeySwitch();
@@ -165,7 +165,7 @@ describe("useWeaponSwitch", () => {
 
     weaponManager.equip("laser");
 
-    keysPressedRef.current = { r: true };
+    keysPressedRef.current = { "r": true };
     prevKeyRefs.prevKeyRRef.current = false;
     act(() => {
       result.current.handleKeySwitch();
@@ -179,7 +179,7 @@ describe("useWeaponSwitch", () => {
 
     weaponManager.equip("laser");
 
-    keysPressedRef.current = { r: true };
+    keysPressedRef.current = { "r": true };
     prevKeyRefs.prevKeyRRef.current = false;
     act(() => {
       result.current.handleKeySwitch();
@@ -193,7 +193,7 @@ describe("useWeaponSwitch", () => {
 
     weaponManager.equip("grenade");
 
-    keysPressedRef.current = { Tab: true };
+    keysPressedRef.current = { "Tab": true };
     prevKeyRefs.prevKeyTabRef.current = false;
     act(() => {
       result.current.handleKeySwitch();
