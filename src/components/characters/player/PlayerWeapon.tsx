@@ -22,6 +22,7 @@ function secureRandom(): number {
   crypto.getRandomValues(array);
   return array[0] / 0x100000000;
 }
+
 interface PlayerWeaponProps {
   /** Player mesh ref */
   meshRef: React.RefObject<THREE.Group | null>;
@@ -149,7 +150,7 @@ export const PlayerWeapon = React.memo(
 
     const { handleKeySwitch, handleScrollSwitch, handleProbeEquip } = useWeaponSwitch({
       gameManager,
-      weaponManager: weaponManagerRef.current!,
+      weaponManager: weaponManagerRef.current as any,
       shooterId: myId,
       canAct,
       keysPressedRef,
@@ -165,67 +166,6 @@ export const PlayerWeapon = React.memo(
       scrollDir: 0,
       probeEquip: null,
     });
-
-    const { syncAmmo } = useWeaponAmmo({
-      gameManager,
-      weaponManager: weaponManagerRef.current!,
-      shooterId: myId,
-    });
-    // Listen for perfect-reload event dispatched by ReloadMeter
-    React.useEffect(() => {
-      const handler = () => {
-        const equipped = weaponManagerRef.current?.getEquipped();
-        if (equipped) weaponManagerRef.current.completeReloadNow(equipped.id);
-      };
-      window.addEventListener("weapon-reload-perfect", handler);
-      return () => window.removeEventListener("weapon-reload-perfect", handler);
-    }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-    // Extract hooks
-    const { fire } = usePlayerWeaponFire({
-      cameraPosition: new THREE.Vector3(),
-      camera: new THREE.Camera(),
-      meshRef,
-      laserBeamRef,
-      laserBeamHideAtRef,
-      beamMeshRef,
-      beamGlowRef,
-      muzzleFlashRef,
-      muzzleFlashHideAtRef,
-      cameraShakeRef,
-      isMobile: gameInput.isMobile,
-      gameManager,
-      weaponManager: weaponManagerRef.current!,
-      collisionSystem: collisionSystemRef.current!,
-      shooterId: myId,
-      canAct,
-      mouseControls,
-      probeFire: false,
-      probeAim: null,
-      probeEquip: null,
-      gameMode: gameManager?.getGameState().mode ?? "",
-    });
-
-    const { handleKeySwitch, handleScrollSwitch, handleProbeEquip } = useWeaponSwitch({
-      gameManager,
-      weaponManager: weaponManagerRef.current!,
-      shooterId: myId,
-      canAct,
-      keysPressedRef,
-      prevKeyRefs: {
-        prevKey1Ref,
-        prevKey2Ref,
-        prevKey3Ref,
-        prevKey4Ref,
-        prevKey5Ref,
-        prevKeyRRef,
-        prevKeyTabRef,
-      },
-      scrollDir: 0,
-      probeEquip: null,
-    });
-
-    const myId = socketClient?.id || currentPlayerId;
 
     const { syncAmmo } = useWeaponAmmo({
       gameManager,
