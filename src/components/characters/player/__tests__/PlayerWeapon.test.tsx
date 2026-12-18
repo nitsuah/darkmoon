@@ -7,11 +7,11 @@ import WeaponManager from "@/components/combat/WeaponManager";
 import CollisionSystem from "@/components/CollisionSystem";
 import * as THREE from "three";
 
-vi.mock("../../../lib/hooks/usePlayerWeaponFire", () => ({
+vi.mock("@/lib/hooks/usePlayerWeaponFire", () => ({
   usePlayerWeaponFire: vi.fn(() => ({ fire: vi.fn() })),
 }));
 
-vi.mock("../../../lib/hooks/useWeaponSwitch", () => ({
+vi.mock("@/lib/hooks/useWeaponSwitch", () => ({
   useWeaponSwitch: vi.fn(() => ({
     handleKeySwitch: vi.fn(),
     handleScrollSwitch: vi.fn(),
@@ -19,7 +19,7 @@ vi.mock("../../../lib/hooks/useWeaponSwitch", () => ({
   })),
 }));
 
-vi.mock("../../../lib/hooks/useWeaponAmmo", () => ({
+vi.mock("@/lib/hooks/useWeaponAmmo", () => ({
   useWeaponAmmo: vi.fn(() => ({ syncAmmo: vi.fn() })),
 }));
 
@@ -29,9 +29,9 @@ vi.mock("@react-three/fiber", () => ({
 
 describe("PlayerWeapon", () => {
   let mockMeshRef: React.RefObject<THREE.Group | null>;
-  let mockGameManager: Partial<GameManager>;
-  let mockWeaponManager: Partial<WeaponManager>;
-  let mockCollisionSystem: Partial<CollisionSystem>;
+  let mockGameManager: GameManager;
+  let mockWeaponManager: WeaponManager;
+  let mockCollisionSystem: CollisionSystem;
   let mockSocketClient: { id: string; emit: vi.Mock };
   let mockLaserBeamRef: React.RefObject<THREE.Group>;
   let mockLaserBeamHideAtRef: React.RefObject<number>;
@@ -63,24 +63,18 @@ describe("PlayerWeapon", () => {
     mockMuzzleFlashHideAtRef = { current: 0 };
     mockCameraShakeRef = { current: new THREE.Vector3() };
 
-    mockGameManager = {
-      getGameState: vi.fn().mockReturnValue({ mode: "deathmatch" }),
-      getPlayers: vi.fn().mockReturnValue(new Map()),
-      updatePlayer: vi.fn(),
-    };
+    mockGameManager = new GameManager();
+    mockGameManager.addPlayer({
+      id: "player-1",
+      name: "Test Player",
+      position: [0, 0, 0],
+      rotation: [0, 0, 0],
+      maxHealth: 100,
+      health: 100,
+    });
 
-    mockWeaponManager = {
-      getEquipped: vi.fn().mockReturnValue({ id: "laser" }),
-      equip: vi.fn().mockReturnValue(true),
-      getAmmo: vi.fn().mockReturnValue(10),
-      isReloading: vi.fn().mockReturnValue(false),
-      startReload: vi.fn(),
-      completeReloadNow: vi.fn(),
-    };
-
-    mockCollisionSystem = {
-      checkProjectileHit: vi.fn().mockReturnValue(null),
-    };
+    mockWeaponManager = new WeaponManager();
+    mockCollisionSystem = new CollisionSystem();
 
     mockSocketClient = { id: "socket-1", emit: vi.fn() };
 
@@ -112,10 +106,10 @@ describe("PlayerWeapon", () => {
         keysPressedRef: mockKeysPressedRef,
         socketClient: mockSocketClient,
         currentPlayerId: "player-1",
-        gameManager: mockGameManager as GameManager,
+        gameManager: mockGameManager,
         size: { width: 800, height: 600 },
         isPaused: false,
-        weaponManagerRef: { current: mockWeaponManager as WeaponManager },
+        weaponManagerRef: { current: mockWeaponManager },
         laserBeamRef: mockLaserBeamRef,
         laserBeamHideAtRef: mockLaserBeamHideAtRef,
         beamMeshRef: mockBeamMeshRef,
@@ -131,12 +125,12 @@ describe("PlayerWeapon", () => {
         prevKeyRRef: mockPrevKeyRefs.prevKeyRRef,
         prevKeyTabRef: mockPrevKeyRefs.prevKeyTabRef,
         canAct: true,
-        collisionSystemRef: { current: mockCollisionSystem as CollisionSystem },
+        collisionSystemRef: { current: mockCollisionSystem },
         isPlayerFrozenRef: { current: false },
       }),
     );
 
-    expect(require("../../../lib/hooks/usePlayerWeaponFire").usePlayerWeaponFire).toHaveBeenCalled();
+    expect(require("@/lib/hooks/usePlayerWeaponFire").usePlayerWeaponFire).toHaveBeenCalled();
   });
 
   it("calls useWeaponSwitch with all required props", () => {
@@ -154,10 +148,10 @@ describe("PlayerWeapon", () => {
         keysPressedRef: mockKeysPressedRef,
         socketClient: mockSocketClient,
         currentPlayerId: "player-1",
-        gameManager: mockGameManager as GameManager,
+        gameManager: mockGameManager,
         size: { width: 800, height: 600 },
         isPaused: false,
-        weaponManagerRef: { current: mockWeaponManager as WeaponManager },
+        weaponManagerRef: { current: mockWeaponManager },
         laserBeamRef: mockLaserBeamRef,
         laserBeamHideAtRef: mockLaserBeamHideAtRef,
         beamMeshRef: mockBeamMeshRef,
@@ -173,12 +167,12 @@ describe("PlayerWeapon", () => {
         prevKeyRRef: mockPrevKeyRefs.prevKeyRRef,
         prevKeyTabRef: mockPrevKeyRefs.prevKeyTabRef,
         canAct: true,
-        collisionSystemRef: { current: mockCollisionSystem as CollisionSystem },
+        collisionSystemRef: { current: mockCollisionSystem },
         isPlayerFrozenRef: { current: false },
       }),
     );
 
-    expect(require("../../../lib/hooks/useWeaponSwitch").useWeaponSwitch).toHaveBeenCalled();
+    expect(require("@/lib/hooks/useWeaponSwitch").useWeaponSwitch).toHaveBeenCalled();
   });
 
   it("calls useWeaponAmmo with all required props", () => {
@@ -196,10 +190,10 @@ describe("PlayerWeapon", () => {
         keysPressedRef: mockKeysPressedRef,
         socketClient: mockSocketClient,
         currentPlayerId: "player-1",
-        gameManager: mockGameManager as GameManager,
+        gameManager: mockGameManager,
         size: { width: 800, height: 600 },
         isPaused: false,
-        weaponManagerRef: { current: mockWeaponManager as WeaponManager },
+        weaponManagerRef: { current: mockWeaponManager },
         laserBeamRef: mockLaserBeamRef,
         laserBeamHideAtRef: mockLaserBeamHideAtRef,
         beamMeshRef: mockBeamMeshRef,
@@ -215,11 +209,11 @@ describe("PlayerWeapon", () => {
         prevKeyRRef: mockPrevKeyRefs.prevKeyRRef,
         prevKeyTabRef: mockPrevKeyRefs.prevKeyTabRef,
         canAct: true,
-        collisionSystemRef: { current: mockCollisionSystem as CollisionSystem },
+        collisionSystemRef: { current: mockCollisionSystem },
         isPlayerFrozenRef: { current: false },
       }),
     );
 
-    expect(require("../../../lib/hooks/useWeaponAmmo").useWeaponAmmo).toHaveBeenCalled();
+    expect(require("@/lib/hooks/useWeaponAmmo").useWeaponAmmo).toHaveBeenCalled();
   });
 });

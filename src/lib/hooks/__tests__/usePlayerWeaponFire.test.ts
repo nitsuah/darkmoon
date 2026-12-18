@@ -9,7 +9,7 @@ import { WeaponManager } from "@/components/combat/WeaponManager";
 const playWeaponFireSound = vi.fn();
 const playHitSound = vi.fn();
 
-vi.mock("../../../components/SoundManager", () => ({
+vi.mock("@/components/SoundManager", () => ({
   getSoundManager: () => ({
     playWeaponFireSound,
     playHitSound,
@@ -20,14 +20,12 @@ describe("usePlayerWeaponFire", () => {
   let gameManager: GameManager;
   let collisionSystem: CollisionSystem;
   let weaponManager: WeaponManager;
-  const origin = new THREE.Vector3(0, 0, 0);
-  const direction = new THREE.Vector3(0, 0, -1);
-  let meshRef: { current: THREE.Group | null };
-  let laserBeamRef: { current: THREE.Group | null };
+  let meshRef: { current: THREE.Group };
+  let laserBeamRef: { current: THREE.Group };
   let laserBeamHideAtRef: { current: number };
-  let beamMeshRef: { current: THREE.Mesh | null };
-  let beamGlowRef: { current: THREE.Mesh | null };
-  let muzzleFlashRef: { current: THREE.PointLight | null };
+  let beamMeshRef: { current: THREE.Mesh };
+  let beamGlowRef: { current: THREE.Mesh };
+  let muzzleFlashRef: { current: THREE.PointLight };
   let muzzleFlashHideAtRef: { current: number };
   let cameraShakeRef: { current: THREE.Vector3 };
   let camera: THREE.Camera;
@@ -59,23 +57,16 @@ describe("usePlayerWeaponFire", () => {
 
     meshRef = { current: new THREE.Group() };
     meshRef.current.position.set(0, 0, 0);
-    // Ensure meshRef.current is not null for type checking
-    if (!meshRef.current) {
-      throw new Error("meshRef.current should not be null");
-    } // Mesh at ground level, fire() adds +1
 
     laserBeamRef = { current: new THREE.Group() };
     laserBeamHideAtRef = { current: 0 };
     beamMeshRef = { current: new THREE.Mesh() };
     beamGlowRef = { current: new THREE.Mesh() };
-    // Ensure these refs are not null for type checking
-    if (!beamMeshRef.current) throw new Error("beamMeshRef.current should not be null");
-    if (!beamGlowRef.current) throw new Error("beamGlowRef.current should not be null");
     muzzleFlashRef = { current: new THREE.PointLight() };
     muzzleFlashHideAtRef = { current: 0 };
     cameraShakeRef = { current: new THREE.Vector3() };
     camera = new THREE.PerspectiveCamera();
-    camera.position.set(0, 1, 0); // Camera at player eye level
+    camera.position.set(0, 1, 0);
     cameraPosition = new THREE.Vector3(0, 1, 0);
   });
 
@@ -124,6 +115,7 @@ describe("usePlayerWeaponFire", () => {
     const { result } = renderHook(() => usePlayerWeaponFire(createHookProps({ canAct: false })));
 
     weaponManager.equip("laser");
+    gameManager.startDeathmatchGame(120, 5);
     act(() => {
       result.current.fire(1000);
     });
@@ -148,7 +140,7 @@ describe("usePlayerWeaponFire", () => {
     const { result } = renderHook(() =>
       usePlayerWeaponFire({
         ...createHookProps(),
-        meshRef: { current: null },
+        meshRef: { current: null! },
       }),
     );
 
@@ -162,9 +154,7 @@ describe("usePlayerWeaponFire", () => {
   });
 
   it("fires laser and damages target", () => {
-    const { result } = renderHook(() =>
-      usePlayerWeaponFire(createHookProps({ leftClick: true })),
-    );
+    const { result } = renderHook(() => usePlayerWeaponFire(createHookProps({ leftClick: true })));
 
     weaponManager.equip("laser");
     gameManager.startDeathmatchGame(120, 5);
@@ -181,7 +171,7 @@ describe("usePlayerWeaponFire", () => {
   });
 
   it("clamps health at 0 instead of going negative in deathmatch", () => {
-    const { result } = renderHook(() => usePlayerWeaponFire(createHookProps()));
+    const { result } = renderHook(() => usePlayerWeaponFire(createHookProps({ leftClick: true })));
 
     weaponManager.equip("laser");
     gameManager.startDeathmatchGame(120, 5);
@@ -195,7 +185,7 @@ describe("usePlayerWeaponFire", () => {
   });
 
   it("routes hits through GameManager.hitPlayer during an active deathmatch", () => {
-    const { result } = renderHook(() => usePlayerWeaponFire(createHookProps()));
+    const { result } = renderHook(() => usePlayerWeaponFire(createHookProps({ leftClick: true })));
 
     weaponManager.equip("laser");
     gameManager.startDeathmatchGame(120, 5);
@@ -214,7 +204,7 @@ describe("usePlayerWeaponFire", () => {
   });
 
   it("deals no damage to a downed target awaiting respawn in deathmatch", () => {
-    const { result } = renderHook(() => usePlayerWeaponFire(createHookProps()));
+    const { result } = renderHook(() => usePlayerWeaponFire(createHookProps({ leftClick: true })));
 
     weaponManager.equip("laser");
     gameManager.startDeathmatchGame(120, 5);
@@ -229,7 +219,7 @@ describe("usePlayerWeaponFire", () => {
   });
 
   it("enforces weapon cooldown across repeated calls", () => {
-    const { result } = renderHook(() => usePlayerWeaponFire(createHookProps()));
+    const { result } = renderHook(() => usePlayerWeaponFire(createHookProps({ leftClick: true })));
 
     weaponManager.equip("laser");
     act(() => {
@@ -274,7 +264,7 @@ describe("usePlayerWeaponFire", () => {
   });
 
   it("dispatches weapon-fired event on hit", () => {
-    const { result } = renderHook(() => usePlayerWeaponFire(createHookProps()));
+    const { result } = renderHook(() => usePlayerWeaponFire(createHookProps({ leftClick: true })));
 
     weaponManager.equip("laser");
     const dispatchEvent = vi.spyOn(window, "dispatchEvent");

@@ -1,11 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 import { useWeaponSwitch, WEAPON_CYCLE_ORDER } from "../useWeaponSwitch";
-import { WeaponManager } from "../../../components/combat/WeaponManager";
+import { WeaponManager } from "@/components/combat/WeaponManager";
+import GameManager from "@/components/GameManager";
 
 describe("useWeaponSwitch", () => {
   let weaponManager: WeaponManager;
-  let gameManager: { updatePlayer: (id: string, data: unknown) => void };
+  let gameManager: GameManager;
   let keysPressedRef: { current: Record<string, boolean> };
   let prevKeyRefs: {
     prevKey1Ref: { current: boolean };
@@ -20,7 +21,18 @@ describe("useWeaponSwitch", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     weaponManager = new WeaponManager();
-    gameManager = { updatePlayer: vi.fn((_id: string, _data: unknown) => {}) };
+    gameManager = new GameManager();
+
+    // Add a test player
+    gameManager.addPlayer({
+      id: "shooter",
+      name: "Shooter",
+      position: [0, 0, 0],
+      rotation: [0, 0, 0],
+      maxHealth: 100,
+      health: 100,
+    });
+
     keysPressedRef = { current: {} };
     prevKeyRefs = {
       prevKey1Ref: { current: false },
@@ -80,10 +92,9 @@ describe("useWeaponSwitch", () => {
     });
 
     expect(weaponManager.getEquipped()?.id).toBe("laser");
-    expect(gameManager.updatePlayer).toHaveBeenCalledWith("shooter", {
-      equippedWeaponId: "laser",
-      currentAmmo: weaponManager.getAmmo("laser"),
-    });
+    const player = gameManager.getPlayers().get("shooter");
+    expect(player?.equippedWeaponId).toBe("laser");
+    expect(player?.currentAmmo).toBe(weaponManager.getAmmo("laser"));
   });
 
   it("cycles through weapons with Tab", () => {
@@ -98,16 +109,13 @@ describe("useWeaponSwitch", () => {
     });
 
     expect(weaponManager.getEquipped()?.id).toBe("shotgun");
-    expect(gameManager.updatePlayer).toHaveBeenCalledWith("shooter", {
-      equippedWeaponId: "shotgun",
-      currentAmmo: weaponManager.getAmmo("shotgun"),
-    });
+    const player = gameManager.getPlayers().get("shooter");
+    expect(player?.equippedWeaponId).toBe("shotgun");
+    expect(player?.currentAmmo).toBe(weaponManager.getAmmo("shotgun"));
   });
 
   it("handles scroll wheel weapon switching", () => {
-    const { result } = renderHook(() =>
-      useWeaponSwitch(createHookProps({ scrollDir: 1 })),
-    );
+    const { result } = renderHook(() => useWeaponSwitch(createHookProps({ scrollDir: 1 })));
 
     weaponManager.equip("laser");
     act(() => {
@@ -118,9 +126,7 @@ describe("useWeaponSwitch", () => {
   });
 
   it("handles negative scroll direction", () => {
-    const { result } = renderHook(() =>
-      useWeaponSwitch(createHookProps({ scrollDir: -1 })),
-    );
+    const { result } = renderHook(() => useWeaponSwitch(createHookProps({ scrollDir: -1 })));
 
     weaponManager.equip("shotgun");
     act(() => {
@@ -131,9 +137,7 @@ describe("useWeaponSwitch", () => {
   });
 
   it("does nothing when canAct is false", () => {
-    const { result } = renderHook(() =>
-      useWeaponSwitch(createHookProps({ canAct: false })),
-    );
+    const { result } = renderHook(() => useWeaponSwitch(createHookProps({ canAct: false })));
 
     keysPressedRef.current = { "1": true };
     act(() => {
@@ -141,23 +145,21 @@ describe("useWeaponSwitch", () => {
     });
 
     expect(weaponManager.getEquipped()).toBeNull();
-    expect(gameManager.updatePlayer).not.toHaveBeenCalled();
+    const player = gameManager.getPlayers().get("shooter");
+    expect(player?.equippedWeaponId).toBeUndefined();
   });
 
   it("handles probe equip", () => {
-    const { result } = renderHook(() =>
-      useWeaponSwitch(createHookProps({ probeEquip: "rocket" })),
-    );
+    const { result } = renderHook(() => useWeaponSwitch(createHookProps({ probeEquip: "rocket" })));
 
     act(() => {
       result.current.handleProbeEquip();
     });
 
     expect(weaponManager.getEquipped()?.id).toBe("rocket");
-    expect(gameManager.updatePlayer).toHaveBeenCalledWith("shooter", {
-      equippedWeaponId: "rocket",
-      currentAmmo: weaponManager.getAmmo("rocket"),
-    });
+    const player = gameManager.getPlayers().get("shooter");
+    expect(player?.equippedWeaponId).toBe("rocket");
+    expect(player?.currentAmmo).toBe(weaponManager.getAmmo("rocket"));
   });
 
   it("handles reload key press", () => {
@@ -193,7 +195,7 @@ describe("useWeaponSwitch", () => {
 
     weaponManager.equip("grenade");
 
-    keysPressedRef.current = { "Tab": true };
+    keysPressedRef.current = { "tab": true };
     prevKeyRefs.prevKeyTabRef.current = false;
     act(() => {
       result.current.handleKeySwitch();

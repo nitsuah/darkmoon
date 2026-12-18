@@ -1,16 +1,27 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 import { useWeaponAmmo } from "../useWeaponAmmo";
-import { WeaponManager } from "../../../components/combat/WeaponManager";
+import { WeaponManager } from "@/components/combat/WeaponManager";
+import GameManager from "@/components/GameManager";
 
 describe("useWeaponAmmo", () => {
   let weaponManager: WeaponManager;
-  let gameManager: { updatePlayer: (id: string, data: unknown) => void };
+  let gameManager: GameManager;
 
   beforeEach(() => {
     vi.clearAllMocks();
     weaponManager = new WeaponManager();
-    gameManager = { updatePlayer: vi.fn((_id: string, _data: unknown) => {}) };
+    gameManager = new GameManager();
+
+    // Add a test player
+    gameManager.addPlayer({
+      id: "shooter",
+      name: "Shooter",
+      position: [0, 0, 0],
+      rotation: [0, 0, 0],
+      maxHealth: 100,
+      health: 100,
+    });
   });
 
   it("returns syncAmmo function", () => {
@@ -40,11 +51,10 @@ describe("useWeaponAmmo", () => {
       result.current.syncAmmo();
     });
 
-    expect(gameManager.updatePlayer).toHaveBeenCalledWith("shooter", {
-      currentAmmo: weaponManager.getAmmo("laser"),
-      reloadProgress: weaponManager.getReloadProgress("laser"),
-      reserveAmmo: weaponManager.getReserveAmmo("laser"),
-    });
+    const player = gameManager.getPlayers().get("shooter");
+    expect(player?.currentAmmo).toBe(weaponManager.getAmmo("laser"));
+    expect(player?.reloadProgress).toBe(weaponManager.getReloadProgress("laser"));
+    expect(player?.reserveAmmo).toBe(weaponManager.getReserveAmmo("laser"));
   });
 
   it("does not sync when no weapon is equipped", () => {
@@ -60,7 +70,10 @@ describe("useWeaponAmmo", () => {
       result.current.syncAmmo();
     });
 
-    expect(gameManager.updatePlayer).not.toHaveBeenCalled();
+    const player = gameManager.getPlayers().get("shooter");
+    expect(player?.currentAmmo).toBeUndefined();
+    expect(player?.reloadProgress).toBeUndefined();
+    expect(player?.reserveAmmo).toBeUndefined();
   });
 
   it("does not sync when gameManager is null", () => {
@@ -77,7 +90,9 @@ describe("useWeaponAmmo", () => {
       result.current.syncAmmo();
     });
 
-    expect(gameManager?.updatePlayer).not.toHaveBeenCalled();
+    const player = gameManager.getPlayers().get("shooter");
+    // Player should not have been updated
+    expect(player?.currentAmmo).toBeUndefined();
   });
 
   it("syncs correct values for different weapons", () => {
@@ -94,11 +109,10 @@ describe("useWeaponAmmo", () => {
       result.current.syncAmmo();
     });
 
-    expect(gameManager.updatePlayer).toHaveBeenCalledWith("shooter", {
-      currentAmmo: weaponManager.getAmmo("shotgun"),
-      reloadProgress: weaponManager.getReloadProgress("shotgun"),
-      reserveAmmo: weaponManager.getReserveAmmo("shotgun"),
-    });
+    const player = gameManager.getPlayers().get("shooter");
+    expect(player?.currentAmmo).toBe(weaponManager.getAmmo("shotgun"));
+    expect(player?.reloadProgress).toBe(weaponManager.getReloadProgress("shotgun"));
+    expect(player?.reserveAmmo).toBe(weaponManager.getReserveAmmo("shotgun"));
   });
 
   it("syncs updated ammo after firing", () => {
@@ -116,11 +130,10 @@ describe("useWeaponAmmo", () => {
       result.current.syncAmmo();
     });
 
-    expect(gameManager.updatePlayer).toHaveBeenCalledWith("shooter", {
-      currentAmmo: weaponManager.getAmmo("laser"),
-      reloadProgress: weaponManager.getReloadProgress("laser"),
-      reserveAmmo: weaponManager.getReserveAmmo("laser"),
-    });
+    const player = gameManager.getPlayers().get("shooter");
+    expect(player?.currentAmmo).toBe(weaponManager.getAmmo("laser"));
+    expect(player?.reloadProgress).toBe(weaponManager.getReloadProgress("laser"));
+    expect(player?.reserveAmmo).toBe(weaponManager.getReserveAmmo("laser"));
   });
 
   it("syncs reserve ammo correctly", () => {
@@ -138,10 +151,9 @@ describe("useWeaponAmmo", () => {
       result.current.syncAmmo();
     });
 
-    expect(gameManager.updatePlayer).toHaveBeenCalledWith("shooter", {
-      currentAmmo: weaponManager.getAmmo("rocket"),
-      reloadProgress: weaponManager.getReloadProgress("rocket"),
-      reserveAmmo: initialReserve,
-    });
+    const player = gameManager.getPlayers().get("shooter");
+    expect(player?.currentAmmo).toBe(weaponManager.getAmmo("rocket"));
+    expect(player?.reloadProgress).toBe(weaponManager.getReloadProgress("rocket"));
+    expect(player?.reserveAmmo).toBe(initialReserve);
   });
 });
