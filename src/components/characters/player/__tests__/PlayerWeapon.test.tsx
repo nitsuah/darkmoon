@@ -2,9 +2,9 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import * as React from "react";
 import { renderHook } from "@testing-library/react";
 import { PlayerWeapon } from "../PlayerWeapon";
-import type { GameManager } from "../../../components/GameManager";
-import type { WeaponManager } from "../../../components/combat/WeaponManager";
-import type { CollisionSystem } from "../../../components/CollisionSystem";
+import GameManager from "../../../components/GameManager";
+import WeaponManager from "../../../components/combat/WeaponManager";
+import CollisionSystem from "../../../components/CollisionSystem";
 import * as THREE from "three";
 
 vi.mock("../../../lib/hooks/usePlayerWeaponFire", () => ({
