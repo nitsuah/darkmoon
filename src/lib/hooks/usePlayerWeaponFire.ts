@@ -112,10 +112,15 @@ export function usePlayerWeaponFire({
       }
 
       const grenadeReleaseFire =
-        isGrenadeEquipped && canAct && !mouseControls.leftClick && weaponManager.isCharging("grenade");
+        isGrenadeEquipped &&
+        canAct &&
+        !mouseControls.leftClick &&
+        weaponManager.isCharging("grenade");
 
       if (
-        ((mouseControls.leftClick || probeFire) && !isGrenadeEquipped && canAct) ||
+        ((mouseControls.leftClick || probeFire) &&
+          !isGrenadeEquipped &&
+          canAct) ||
         grenadeReleaseFire
       ) {
         fireOrigin.current.copy(meshRef.current.position);
@@ -139,7 +144,8 @@ export function usePlayerWeaponFire({
           let bestDistance = Infinity;
           let bestDir: THREE.Vector3 | null = null;
           gameManager.getPlayers().forEach((p, id) => {
-            if (id === shooterId || !p.position || p.respawnAt !== undefined) return;
+            if (id === shooterId || !p.position || p.respawnAt !== undefined)
+              return;
             const toTarget = tempVec2.current
               .set(p.position[0], p.position[1] + 1, p.position[2])
               .sub(fireOrigin.current);
@@ -159,7 +165,11 @@ export function usePlayerWeaponFire({
 
         if (!probeAim && !aimAssisted && !isGrenadeEquipped) {
           fireOrigin.current.copy(
-            shotOriginOnAimRay(fireOrigin.current, cameraPosition, fireDir.current),
+            shotOriginOnAimRay(
+              fireOrigin.current,
+              cameraPosition,
+              fireDir.current,
+            ),
           );
         }
 
@@ -173,9 +183,13 @@ export function usePlayerWeaponFire({
               .set(fireDir.current.x, 0, fireDir.current.z)
               .normalize();
             const pitchLen = Math.sqrt(
-              fireDir.current.x * fireDir.current.x + fireDir.current.z * fireDir.current.z,
+              fireDir.current.x * fireDir.current.x +
+                fireDir.current.z * fireDir.current.z,
             );
-            const launchAngle = Math.max(0.1, Math.atan2(fireDir.current.y, pitchLen));
+            const launchAngle = Math.max(
+              0.1,
+              Math.atan2(fireDir.current.y, pitchLen),
+            );
             window.dispatchEvent(
               new window.CustomEvent("grenade-throw", {
                 detail: {
@@ -228,7 +242,8 @@ export function usePlayerWeaponFire({
           }
 
           if (fireResult && laserBeamRef.current) {
-            const beamLength = fireResult.hit?.distance ?? fireResult.weapon.range;
+            const beamLength =
+              fireResult.hit?.distance ?? fireResult.weapon.range;
             const wid = fireResult.weapon.id;
 
             if (wid === "shotgun") {

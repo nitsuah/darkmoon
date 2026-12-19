@@ -40,8 +40,8 @@ export interface UseWeaponSwitchProps {
   };
   /** Scroll input direction */
   scrollDir: number;
-  /** Dev/e2e probe equip */
-  probeEquip: string | null;
+  /** Dev/e2e probe equip getter - called each frame to get current probe value */
+  getProbeEquip: () => string | null;
 }
 
 /**
@@ -56,7 +56,7 @@ export function useWeaponSwitch({
   keysPressedRef,
   prevKeyRefs,
   scrollDir,
-  probeEquip,
+  getProbeEquip,
 }: UseWeaponSwitchProps) {
   const updateWeapon = React.useCallback(
     (weaponId: string) => {
@@ -132,13 +132,14 @@ export function useWeaponSwitch({
   }, [canAct, scrollDir, weaponManager, updateWeapon]);
 
   const handleProbeEquip = React.useCallback(() => {
+    const probeEquip = getProbeEquip();
     if (probeEquip && weaponManager.equip(probeEquip)) {
       gameManager?.updatePlayer(shooterId, {
         equippedWeaponId: probeEquip,
         currentAmmo: weaponManager.getAmmo(probeEquip),
       });
     }
-  }, [probeEquip, gameManager, weaponManager, shooterId]);
+  }, [getProbeEquip, gameManager, weaponManager, shooterId]);
 
   return { handleKeySwitch, handleScrollSwitch, handleProbeEquip, WEAPON_CYCLE_ORDER };
 }

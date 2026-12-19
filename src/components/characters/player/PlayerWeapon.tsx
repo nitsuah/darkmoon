@@ -25,7 +25,10 @@ interface PlayerWeaponProps {
   /** Key press state */
   keysPressedRef: React.RefObject<Record<string, boolean>>;
   /** Socket client network updates */
-  socketClient: { emit: (event: string, data: unknown) => void; id?: string; } | null;
+  socketClient: {
+    emit: (event: string, data: unknown) => void;
+    id?: string;
+  } | null;
   /** Current player ID */
   currentPlayerId: string;
   /** Game manager player state */
@@ -130,24 +133,25 @@ export const PlayerWeapon = React.memo(
       gameMode: gameManager?.getGameState().mode ?? "",
     });
 
-    const { handleKeySwitch, handleScrollSwitch, handleProbeEquip } = useWeaponSwitch({
-      gameManager,
-      weaponManager: weaponManagerRef.current,
-      shooterId: myId,
-      canAct,
-      keysPressedRef,
-      prevKeyRefs: {
-        prevKey1Ref,
-        prevKey2Ref,
-        prevKey3Ref,
-        prevKey4Ref,
-        prevKey5Ref,
-        prevKeyRRef,
-        prevKeyTabRef,
-      },
-      scrollDir: 0,
-      probeEquip: null,
-    });
+    const { handleKeySwitch, handleScrollSwitch, handleProbeEquip } =
+      useWeaponSwitch({
+        gameManager,
+        weaponManager: weaponManagerRef.current,
+        shooterId: myId,
+        canAct,
+        keysPressedRef,
+        prevKeyRefs: {
+          prevKey1Ref,
+          prevKey2Ref,
+          prevKey3Ref,
+          prevKey4Ref,
+          prevKey5Ref,
+          prevKeyRRef,
+          prevKeyTabRef,
+        },
+        scrollDir: 0,
+        getProbeEquip: () => gameInput.testControl.equip,
+      });
 
     const { syncAmmo } = useWeaponAmmo({
       gameManager,
@@ -198,8 +202,12 @@ export const PlayerWeapon = React.memo(
       // one exception — charges while held, fires on release.
       const canActNow = canAct && !isPlayerFrozenRef.current;
       if (
-        ((mouseControls.leftClick || probeFire) && !isGrenadeEquipped && canActNow) ||
-        (isGrenadeEquipped && canActNow && !mouseControls.leftClick &&
+        ((mouseControls.leftClick || probeFire) &&
+          !isGrenadeEquipped &&
+          canActNow) ||
+        (isGrenadeEquipped &&
+          canActNow &&
+          !mouseControls.leftClick &&
           weaponManagerRef.current?.isCharging("grenade"))
       ) {
         fire(now);

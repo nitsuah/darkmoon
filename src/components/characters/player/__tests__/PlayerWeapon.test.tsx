@@ -36,7 +36,10 @@ describe("PlayerWeapon", () => {
   let mockGameManager: GameManager;
   let mockWeaponManager: WeaponManager;
   let mockCollisionSystem: CollisionSystem;
-  let mockSocketClient: { id: string; emit: (event: string, data: unknown) => void };
+  let mockSocketClient: {
+    id: string;
+    emit: (event: string, data: unknown) => void;
+  };
   let mockLaserBeamRef: React.RefObject<THREE.Group>;
   let mockLaserBeamHideAtRef: React.RefObject<number>;
   let mockBeamMeshRef: React.RefObject<THREE.Mesh>;
@@ -144,7 +147,9 @@ describe("PlayerWeapon", () => {
     });
 
     expect(usePlayerWeaponFire).toHaveBeenCalled();
-    const callArgs = (usePlayerWeaponFire as unknown as { mock: { calls: unknown[][] } }).mock.calls[0][0];
+    const callArgs = (
+      usePlayerWeaponFire as unknown as { mock: { calls: unknown[][] } }
+    ).mock.calls[0][0];
     expect(callArgs).toMatchObject({
       cameraPosition: expect.any(THREE.Vector3),
       camera: expect.any(THREE.Camera),
@@ -175,7 +180,9 @@ describe("PlayerWeapon", () => {
     });
 
     expect(useWeaponSwitch).toHaveBeenCalled();
-    const callArgs = (useWeaponSwitch as unknown as { mock: { calls: unknown[][] } }).mock.calls[0][0];
+    const callArgs = (
+      useWeaponSwitch as unknown as { mock: { calls: unknown[][] } }
+    ).mock.calls[0][0];
     expect(callArgs).toMatchObject({
       gameManager: mockGameManager,
       weaponManager: expect.any(Object),
@@ -184,7 +191,7 @@ describe("PlayerWeapon", () => {
       keysPressedRef: mockKeysPressedRef,
       prevKeyRefs: mockPrevKeyRefs,
       scrollDir: 0,
-      probeEquip: null,
+      getProbeEquip: expect.any(Function),
     });
   });
 
@@ -194,7 +201,9 @@ describe("PlayerWeapon", () => {
     });
 
     expect(useWeaponAmmo).toHaveBeenCalled();
-    const callArgs = (useWeaponAmmo as unknown as { mock: { calls: unknown[][] } }).mock.calls[0][0];
+    const callArgs = (
+      useWeaponAmmo as unknown as { mock: { calls: unknown[][] } }
+    ).mock.calls[0][0];
     expect(callArgs).toMatchObject({
       gameManager: mockGameManager,
       weaponManager: expect.any(Object),

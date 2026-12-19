@@ -68,11 +68,13 @@ describe("usePlayerWeaponFire", () => {
     cameraPosition = new THREE.Vector3(0, 1, 0);
   });
 
-  const createHookProps = (overrides: Partial<{
-    canAct: boolean;
-    gameManager: GameManager | null;
-    leftClick: boolean;
-  }> = {}) => ({
+  const createHookProps = (
+    overrides: Partial<{
+      canAct: boolean;
+      gameManager: GameManager | null;
+      leftClick: boolean;
+    }> = {},
+  ) => ({
     cameraPosition,
     camera,
     meshRef,
@@ -109,7 +111,9 @@ describe("usePlayerWeaponFire", () => {
   });
 
   it("does not fire when canAct is false", () => {
-    const { result } = renderHook(() => usePlayerWeaponFire(createHookProps({ canAct: false })));
+    const { result } = renderHook(() =>
+      usePlayerWeaponFire(createHookProps({ canAct: false })),
+    );
 
     weaponManager.equip("laser");
     gameManager.startDeathmatchGame(120, 5);
@@ -122,7 +126,9 @@ describe("usePlayerWeaponFire", () => {
   });
 
   it("does not fire when gameManager is null", () => {
-    const { result } = renderHook(() => usePlayerWeaponFire(createHookProps({ gameManager: null })));
+    const { result } = renderHook(() =>
+      usePlayerWeaponFire(createHookProps({ gameManager: null })),
+    );
 
     weaponManager.equip("laser");
     act(() => {
@@ -151,7 +157,9 @@ describe("usePlayerWeaponFire", () => {
   });
 
   it("fires laser and damages target", () => {
-    const { result } = renderHook(() => usePlayerWeaponFire(createHookProps({ leftClick: true })));
+    const { result } = renderHook(() =>
+      usePlayerWeaponFire(createHookProps({ leftClick: true })),
+    );
 
     weaponManager.equip("laser");
     gameManager.startDeathmatchGame(120, 5);
@@ -168,7 +176,9 @@ describe("usePlayerWeaponFire", () => {
   });
 
   it("clamps health at 0 instead of going negative in deathmatch", () => {
-    const { result } = renderHook(() => usePlayerWeaponFire(createHookProps({ leftClick: true })));
+    const { result } = renderHook(() =>
+      usePlayerWeaponFire(createHookProps({ leftClick: true })),
+    );
 
     weaponManager.equip("laser");
     gameManager.startDeathmatchGame(120, 5);
@@ -182,7 +192,9 @@ describe("usePlayerWeaponFire", () => {
   });
 
   it("routes hits through GameManager.hitPlayer during an active deathmatch", () => {
-    const { result } = renderHook(() => usePlayerWeaponFire(createHookProps({ leftClick: true })));
+    const { result } = renderHook(() =>
+      usePlayerWeaponFire(createHookProps({ leftClick: true })),
+    );
 
     weaponManager.equip("laser");
     gameManager.startDeathmatchGame(120, 5);
@@ -201,7 +213,9 @@ describe("usePlayerWeaponFire", () => {
   });
 
   it("deals no damage to a downed target awaiting respawn in deathmatch", () => {
-    const { result } = renderHook(() => usePlayerWeaponFire(createHookProps({ leftClick: true })));
+    const { result } = renderHook(() =>
+      usePlayerWeaponFire(createHookProps({ leftClick: true })),
+    );
 
     weaponManager.equip("laser");
     gameManager.startDeathmatchGame(120, 5);
@@ -216,7 +230,9 @@ describe("usePlayerWeaponFire", () => {
   });
 
   it("enforces weapon cooldown across repeated calls", () => {
-    const { result } = renderHook(() => usePlayerWeaponFire(createHookProps({ leftClick: true })));
+    const { result } = renderHook(() =>
+      usePlayerWeaponFire(createHookProps({ leftClick: true })),
+    );
 
     weaponManager.equip("laser");
     act(() => {
@@ -238,7 +254,9 @@ describe("usePlayerWeaponFire", () => {
   });
 
   it("handles grenade charge and throw", () => {
-    const { result } = renderHook(() => usePlayerWeaponFire(createHookProps({ leftClick: true })));
+    const { result } = renderHook(() =>
+      usePlayerWeaponFire(createHookProps({ leftClick: true })),
+    );
 
     weaponManager.equip("grenade");
     act(() => {
@@ -261,7 +279,9 @@ describe("usePlayerWeaponFire", () => {
   });
 
   it("dispatches weapon-fired event on hit", () => {
-    const { result } = renderHook(() => usePlayerWeaponFire(createHookProps({ leftClick: true })));
+    const { result } = renderHook(() =>
+      usePlayerWeaponFire(createHookProps({ leftClick: true })),
+    );
 
     weaponManager.equip("laser");
     const dispatchEvent = vi.spyOn(window, "dispatchEvent");

@@ -29,12 +29,17 @@ describe("useWeaponAmmo", () => {
 
   // Helper to set ammo for testing (simulate firing)
   const setAmmo = (weaponId: string, ammo: number) => {
-    (weaponManager as unknown as { ammoMap: Map<string, number> }).ammoMap.set(weaponId, ammo);
+    (weaponManager as unknown as { ammoMap: Map<string, number> }).ammoMap.set(
+      weaponId,
+      ammo,
+    );
   };
 
   // Helper to set reserve ammo for testing
   const setReserveAmmo = (weaponId: string, reserve: number) => {
-    (weaponManager as unknown as { reserveAmmoMap: Map<string, number> }).reserveAmmoMap.set(weaponId, reserve);
+    (
+      weaponManager as unknown as { reserveAmmoMap: Map<string, number> }
+    ).reserveAmmoMap.set(weaponId, reserve);
   };
 
   it("returns syncAmmo function", () => {
@@ -67,7 +72,9 @@ describe("useWeaponAmmo", () => {
 
     const player = gameManager.getPlayers().get("shooter");
     expect(player?.currentAmmo).toBe(weaponManager.getAmmo("shotgun"));
-    expect(player?.reloadProgress).toBe(weaponManager.getReloadProgress("shotgun"));
+    expect(player?.reloadProgress).toBe(
+      weaponManager.getReloadProgress("shotgun"),
+    );
     expect(player?.reserveAmmo).toBe(weaponManager.getReserveAmmo("shotgun"));
   });
 

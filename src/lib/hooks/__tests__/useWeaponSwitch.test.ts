@@ -52,7 +52,7 @@ describe("useWeaponSwitch", () => {
     overrides: Partial<{
       canAct: boolean;
       scrollDir: number;
-      probeEquip: string | null;
+      getProbeEquip: () => string | null;
     }> = {},
   ) => ({
     gameManager,
@@ -62,13 +62,16 @@ describe("useWeaponSwitch", () => {
     keysPressedRef,
     prevKeyRefs,
     scrollDir: overrides.scrollDir ?? 0,
-    probeEquip: overrides.probeEquip ?? null,
+    getProbeEquip: overrides.getProbeEquip ?? (() => null),
   });
 
   // Helper to set ammo for testing (simulate firing)
   const setAmmo = (weaponId: string, ammo: number) => {
     // Access private ammoMap for testing
-    (weaponManager as unknown as { ammoMap: Map<string, number> }).ammoMap.set(weaponId, ammo);
+    (weaponManager as unknown as { ammoMap: Map<string, number> }).ammoMap.set(
+      weaponId,
+      ammo,
+    );
   };
 
   it("returns handler functions", () => {
@@ -235,7 +238,7 @@ describe("useWeaponSwitch", () => {
     weaponManager.equip("laser");
 
     const { result: result2 } = renderHook(() =>
-      useWeaponSwitch(createHookProps({ probeEquip: "rocket" })),
+      useWeaponSwitch(createHookProps({ getProbeEquip: () => "rocket" })),
     );
 
     act(() => {
@@ -245,13 +248,13 @@ describe("useWeaponSwitch", () => {
     expect(weaponManager.getEquipped()?.id).toBe("rocket");
   });
 
-  it("ignores probe equip when probeEquip is null", () => {
-    renderHook(() => useWeaponSwitch(createHookProps({ probeEquip: null })));
+  it("ignores probe equip when getProbeEquip returns null", () => {
+    renderHook(() => useWeaponSwitch(createHookProps({ getProbeEquip: () => null })));
 
     weaponManager.equip("laser");
 
     const { result: result2 } = renderHook(() =>
-      useWeaponSwitch(createHookProps({ probeEquip: null })),
+      useWeaponSwitch(createHookProps({ getProbeEquip: () => null })),
     );
 
     act(() => {
