@@ -1,44 +1,38 @@
 import * as React from "react";
-import type { GameManager } from "@/components/GameManager";
+import type { GameManager } from "../../components/GameManager";
+import type { WeaponManager } from "../../components/combat/WeaponManager";
 
-export interface UseWeaponAmmoProps {
-  /** Game manager for player state updates */
+interface UseWeaponAmmoParams {
   gameManager: GameManager | null;
-  /** Weapon manager for ammo/reserve queries */
-  weaponManager: {
-    getEquipped: () => { id: string } | null;
-    getAmmo: (id: string) => number | null;
-    getReloadProgress: (id: string) => number | null;
-    getReserveAmmo: (id: string) => number | null | undefined;
-  };
-  /** Current player ID */
-  shooterId: string;
+  weaponManagerRef: React.RefObject<WeaponManager>;
+  myId: string;
 }
 
 /**
- * Hook handling ammo/reserve management and continuous sync.
- * Extracted from PlayerWeapon.tsx to reduce file size.
+ * Returns a per-frame function that mirrors reload progress, current ammo and
+ * reserve ammo of the equipped weapon into the game manager (HUD source).
  */
 export function useWeaponAmmo({
   gameManager,
-  weaponManager,
-  shooterId,
-}: UseWeaponAmmoProps) {
-  const syncAmmo = React.useCallback(() => {
-    const equipped = weaponManager.getEquipped();
-    if (equipped && gameManager) {
-      const rp = weaponManager.getReloadProgress(equipped.id);
-      const ammo = weaponManager.getAmmo(equipped.id);
-      const reserve = weaponManager.getReserveAmmo(equipped.id);
-      gameManager.updatePlayer(shooterId, {
-        currentAmmo: ammo,
-        reloadProgress: rp,
-        reserveAmmo: reserve,
-      });
-    }
-  }, [gameManager, weaponManager, shooterId]);
-
-  return { syncAmmo };
+  weaponManagerRef,
+  myId,
+}: UseWeaponAmmoParams) {
+  return React.useCallback(
+    () => {
+      if (!gameManager) return;
+      const equipped = weaponManagerRef.current.getEquipped();
+      if (equipped) {
+        const rp = weaponManagerRef.current.getReloadProgress(equipped.id);
+        const ammo = weaponManagerRef.current.getAmmo(equipped.id);
+        const reserve = weaponManagerRef.current.getReserveAmmo(equipped.id);
+        gameManager?.updatePlayer(myId, {
+          currentAmmo: ammo,
+          reloadProgress: rp,
+          reserveAmmo: reserve,
+        });
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [gameManager, myId],
+  );
 }
-
-export default useWeaponAmmo;

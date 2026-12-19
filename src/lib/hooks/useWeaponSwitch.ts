@@ -1,7 +1,16 @@
-/* eslint-disable react-hooks/immutability */
 import * as React from "react";
-import { KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_R, KEY_TAB } from "../../components/utils";
-import type { GameManager } from "@/components/GameManager";
+import type { GameManager } from "../../components/GameManager";
+import type { WeaponManager } from "../../components/combat/WeaponManager";
+import {
+  KEY_1,
+  KEY_2,
+  KEY_3,
+  KEY_4,
+  KEY_5,
+  KEY_R,
+  KEY_TAB,
+} from "../../components/utils";
+import * as gameInput from "../gameInput";
 
 export const WEAPON_CYCLE_ORDER = [
   "laser",
@@ -11,137 +20,157 @@ export const WEAPON_CYCLE_ORDER = [
   "grenade",
 ] as const;
 
-export interface UseWeaponSwitchProps {
-  /** Game manager for player state updates */
+interface UseWeaponSwitchParams {
   gameManager: GameManager | null;
-  /** Weapon manager for equip/reload operations */
-  weaponManager: {
-    equip: (id: string) => boolean;
-    getEquipped: () => { id: string } | null;
-    getAmmo: (id: string) => number | null;
-    isReloading: (id: string) => boolean;
-    startReload: (id: string) => void;
-  };
-  /** Current player ID */
-  shooterId: string;
-  /** Whether player can act */
-  canAct: boolean;
-  /** Key press state ref */
+  weaponManagerRef: React.RefObject<WeaponManager>;
+  myId: string;
   keysPressedRef: React.RefObject<Record<string, boolean>>;
-  /** Previous key state refs */
-  prevKeyRefs: {
-    prevKey1Ref: React.RefObject<boolean>;
-    prevKey2Ref: React.RefObject<boolean>;
-    prevKey3Ref: React.RefObject<boolean>;
-    prevKey4Ref: React.RefObject<boolean>;
-    prevKey5Ref: React.RefObject<boolean>;
-    prevKeyRRef: React.RefObject<boolean>;
-    prevKeyTabRef: React.RefObject<boolean>;
-  };
-  /** Scroll input direction */
-  scrollDir: number;
-  /** Dev/e2e probe equip getter - called each frame to get current probe value */
-  getProbeEquip: () => string | null;
+  prevKey1Ref: React.RefObject<boolean>;
+  prevKey2Ref: React.RefObject<boolean>;
+  prevKey3Ref: React.RefObject<boolean>;
+  prevKey4Ref: React.RefObject<boolean>;
+  prevKey5Ref: React.RefObject<boolean>;
+  prevKeyRRef: React.RefObject<boolean>;
+  prevKeyTabRef: React.RefObject<boolean>;
 }
 
 /**
- * Hook handling weapon switching/selection logic.
- * Extracted from PlayerWeapon.tsx to reduce file size.
+ * Per-frame weapon switching: number-key equips, R reload/precision snap, Tab
+ * and scroll-wheel cycling, plus the dev/e2e one-shot equip probe. Call the
+ * returned function once per frame with the live `canActNow` value.
  */
 export function useWeaponSwitch({
   gameManager,
-  weaponManager,
-  shooterId,
-  canAct,
+  weaponManagerRef,
+  myId,
   keysPressedRef,
-  prevKeyRefs,
-  scrollDir,
-  getProbeEquip,
-}: UseWeaponSwitchProps) {
-  const updateWeapon = React.useCallback(
-    (weaponId: string) => {
-      weaponManager.equip(weaponId);
-      gameManager?.updatePlayer(shooterId, {
-        equippedWeaponId: weaponId,
-        currentAmmo: weaponManager.getAmmo(weaponId),
-      });
-    },
-    [gameManager, weaponManager, shooterId],
-  );
+  prevKey1Ref,
+  prevKey2Ref,
+  prevKey3Ref,
+  prevKey4Ref,
+  prevKey5Ref,
+  prevKeyRRef,
+  prevKeyTabRef,
+}: UseWeaponSwitchParams) {
+  return React.useCallback(
+    (canActNow: boolean) => {
+      if (!gameManager) return;
+      // Weapon switching: rising-edge detection, gated by canActNow
+      const key1 = keysPressedRef.current[KEY_1] ?? false;
+      const key2 = keysPressedRef.current[KEY_2] ?? false;
+      const key3 = keysPressedRef.current[KEY_3] ?? false;
+      const key4 = keysPressedRef.current[KEY_4] ?? false;
+      const key5 = keysPressedRef.current[KEY_5] ?? false;
+      const keyR = keysPressedRef.current[KEY_R] ?? false;
+      const keyTab = keysPressedRef.current[KEY_TAB] ?? false;
 
-  const handleKeySwitch = React.useCallback(() => {
-    if (!canAct) return;
+      // Consume scroll input on every frame so stale input never carries over
+      const scrollDir = gameInput.weaponScrollInput.direction;
+      gameInput.weaponScrollInput.direction = 0;
 
-    const key1 = keysPressedRef.current[KEY_1] ?? false;
-    const key2 = keysPressedRef.current[KEY_2] ?? false;
-    const key3 = keysPressedRef.current[KEY_3] ?? false;
-    const key4 = keysPressedRef.current[KEY_4] ?? false;
-    const key5 = keysPressedRef.current[KEY_5] ?? false;
-    const keyR = keysPressedRef.current[KEY_R] ?? false;
-    const keyTab = keysPressedRef.current[KEY_TAB] ?? false;
-
-    if (key1 && !prevKeyRefs.prevKey1Ref.current) updateWeapon("laser");
-    if (key2 && !prevKeyRefs.prevKey2Ref.current) updateWeapon("shotgun");
-    if (key3 && !prevKeyRefs.prevKey3Ref.current) updateWeapon("rocket");
-    if (key4 && !prevKeyRefs.prevKey4Ref.current) updateWeapon("grenade");
-    if (key5 && !prevKeyRefs.prevKey5Ref.current) updateWeapon("smg");
-
-    if (keyR && !prevKeyRefs.prevKeyRRef.current) {
-      const equipped = weaponManager.getEquipped();
-      if (equipped) {
-        if (weaponManager.isReloading(equipped.id)) {
-          window.dispatchEvent(new CustomEvent("weapon-reload-snap"));
-        } else {
-          weaponManager.startReload(equipped.id);
+      if (canActNow) {
+        if (key1 && !prevKey1Ref.current) {
+          weaponManagerRef.current.equip("laser");
+          gameManager?.updatePlayer(myId, {
+            equippedWeaponId: "laser",
+            currentAmmo: weaponManagerRef.current.getAmmo("laser"),
+          });
+        }
+        if (key2 && !prevKey2Ref.current) {
+          weaponManagerRef.current.equip("shotgun");
+          gameManager?.updatePlayer(myId, {
+            equippedWeaponId: "shotgun",
+            currentAmmo: weaponManagerRef.current.getAmmo("shotgun"),
+          });
+        }
+        if (key3 && !prevKey3Ref.current) {
+          weaponManagerRef.current.equip("rocket");
+          gameManager?.updatePlayer(myId, {
+            equippedWeaponId: "rocket",
+            currentAmmo: weaponManagerRef.current.getAmmo("rocket"),
+          });
+        }
+        if (key4 && !prevKey4Ref.current) {
+          weaponManagerRef.current.equip("grenade");
+          gameManager?.updatePlayer(myId, {
+            equippedWeaponId: "grenade",
+            currentAmmo: weaponManagerRef.current.getAmmo("grenade"),
+          });
+        }
+        if (key5 && !prevKey5Ref.current) {
+          weaponManagerRef.current.equip("smg");
+          gameManager?.updatePlayer(myId, {
+            equippedWeaponId: "smg",
+            currentAmmo: weaponManagerRef.current.getAmmo("smg"),
+          });
+        }
+        // Dev/e2e probe (#497): one-shot equip request
+        const probeEquip = gameInput.testControl.equip;
+        if (probeEquip) {
+          gameInput.testControl.equip = null;
+          if (weaponManagerRef.current.equip(probeEquip)) {
+            gameManager?.updatePlayer(myId, {
+              equippedWeaponId: probeEquip,
+              currentAmmo: weaponManagerRef.current.getAmmo(probeEquip),
+            });
+          }
+        }
+        // R key: reload or precision snap
+        if (keyR && !prevKeyRRef.current) {
+          const equipped = weaponManagerRef.current.getEquipped();
+          if (equipped) {
+            if (weaponManagerRef.current.isReloading(equipped.id)) {
+              // Precision reload: snap attempt dispatched; ReloadMeter handles perfect check
+              window.dispatchEvent(new CustomEvent("weapon-reload-snap"));
+            } else {
+              weaponManagerRef.current.startReload(equipped.id);
+            }
+          }
+        }
+        // Tab key: cycle to next weapon
+        if (keyTab && !prevKeyTabRef.current) {
+          const currentId = weaponManagerRef.current.getEquipped()?.id;
+          const idx = currentId
+            ? WEAPON_CYCLE_ORDER.indexOf(
+                currentId as (typeof WEAPON_CYCLE_ORDER)[number],
+              )
+            : -1;
+          const nextId =
+            WEAPON_CYCLE_ORDER[(idx + 1) % WEAPON_CYCLE_ORDER.length];
+          weaponManagerRef.current.equip(nextId);
+          gameManager?.updatePlayer(myId, {
+            equippedWeaponId: nextId,
+            currentAmmo: weaponManagerRef.current.getAmmo(nextId),
+          });
+        }
+        // Scroll wheel: cycle weapons
+        if (scrollDir !== 0) {
+          const currentId = weaponManagerRef.current.getEquipped()?.id;
+          const idx = currentId
+            ? WEAPON_CYCLE_ORDER.indexOf(
+                currentId as (typeof WEAPON_CYCLE_ORDER)[number],
+              )
+            : -1;
+          const len = WEAPON_CYCLE_ORDER.length;
+          const nextIdx =
+            scrollDir > 0 ? (idx + 1) % len : (idx - 1 + len) % len;
+          const nextId = WEAPON_CYCLE_ORDER[nextIdx];
+          weaponManagerRef.current.equip(nextId);
+          gameManager?.updatePlayer(myId, {
+            equippedWeaponId: nextId,
+            currentAmmo: weaponManagerRef.current.getAmmo(nextId),
+          });
         }
       }
-    }
-
-    if (keyTab && !prevKeyRefs.prevKeyTabRef.current) {
-      const currentId = weaponManager.getEquipped()?.id;
-      const idx = currentId
-        ? WEAPON_CYCLE_ORDER.indexOf(
-            currentId as (typeof WEAPON_CYCLE_ORDER)[number],
-          )
-        : -1;
-      const nextId = WEAPON_CYCLE_ORDER[(idx + 1) % WEAPON_CYCLE_ORDER.length];
-      updateWeapon(nextId);
-    }
-
-    // Update prev key refs (mutating refs is expected here, matches original behavior)
-    prevKeyRefs.prevKey1Ref.current = key1;
-    prevKeyRefs.prevKey2Ref.current = key2;
-    prevKeyRefs.prevKey3Ref.current = key3;
-    prevKeyRefs.prevKey4Ref.current = key4;
-    prevKeyRefs.prevKey5Ref.current = key5;
-    prevKeyRefs.prevKeyRRef.current = keyR;
-    prevKeyRefs.prevKeyTabRef.current = keyTab;
-  }, [canAct, keysPressedRef, prevKeyRefs, weaponManager, updateWeapon]);
-
-  const handleScrollSwitch = React.useCallback(() => {
-    if (!canAct || scrollDir === 0) return;
-
-    const currentId = weaponManager.getEquipped()?.id;
-    const idx = currentId
-      ? WEAPON_CYCLE_ORDER.indexOf(currentId as (typeof WEAPON_CYCLE_ORDER)[number])
-      : -1;
-    const len = WEAPON_CYCLE_ORDER.length;
-    const nextIdx = scrollDir > 0 ? (idx + 1) % len : (idx - 1 + len) % len;
-    const nextId = WEAPON_CYCLE_ORDER[nextIdx];
-    updateWeapon(nextId);
-  }, [canAct, scrollDir, weaponManager, updateWeapon]);
-
-  const handleProbeEquip = React.useCallback(() => {
-    const probeEquip = getProbeEquip();
-    if (probeEquip && weaponManager.equip(probeEquip)) {
-      gameManager?.updatePlayer(shooterId, {
-        equippedWeaponId: probeEquip,
-        currentAmmo: weaponManager.getAmmo(probeEquip),
-      });
-    }
-  }, [getProbeEquip, gameManager, weaponManager, shooterId]);
-
-  return { handleKeySwitch, handleScrollSwitch, handleProbeEquip, WEAPON_CYCLE_ORDER };
+      prevKey1Ref.current = key1;
+      prevKey2Ref.current = key2;
+      prevKey3Ref.current = key3;
+      prevKey4Ref.current = key4;
+      prevKey5Ref.current = key5;
+      prevKeyRRef.current = keyR;
+      prevKeyTabRef.current = keyTab;
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [gameManager, myId],
+  );
 }
-
-export default useWeaponSwitch;

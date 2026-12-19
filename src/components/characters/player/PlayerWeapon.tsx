@@ -4,10 +4,12 @@ import { useFrame } from "@react-three/fiber";
 import type { GameManager } from "../../../components/GameManager";
 import type { WeaponManager } from "../../../components/combat/WeaponManager";
 import { CollisionSystem } from "../../../components/CollisionSystem";
-import * as gameInput from "../../../lib/gameInput";
 import { usePlayerWeaponFire } from "../../../lib/hooks/usePlayerWeaponFire";
 import { useWeaponSwitch } from "../../../lib/hooks/useWeaponSwitch";
 import { useWeaponAmmo } from "../../../lib/hooks/useWeaponAmmo";
+import * as gameInput from "../../../lib/gameInput";
+
+// Shared read-only ground plane — never mutated, safe to reuse across instances.
 
 interface PlayerWeaponProps {
   /** Player mesh ref */
@@ -24,14 +26,14 @@ interface PlayerWeaponProps {
   };
   /** Key press state */
   keysPressedRef: React.RefObject<Record<string, boolean>>;
-  /** Socket client network updates */
+  /** Socket client for network updates */
   socketClient: {
     emit: (event: string, data: unknown) => void;
     id?: string;
   } | null;
   /** Current player ID */
   currentPlayerId: string;
-  /** Game manager player state */
+  /** Game manager for player state */
   gameManager: GameManager | null;
   /** Viewport size */
   size: { width: number; height: number };
@@ -99,6 +101,35 @@ export const PlayerWeapon = React.memo(
   }: PlayerWeaponProps) => {
     const myId = socketClient?.id || currentPlayerId;
 
+    const fire = usePlayerWeaponFire({
+      gameManager,
+      weaponManagerRef,
+      collisionSystemRef,
+      myId,
+      meshRef,
+      laserBeamRef,
+      laserBeamHideAtRef,
+      beamMeshRef,
+      beamGlowRef,
+      muzzleFlashRef,
+      muzzleFlashHideAtRef,
+      cameraShakeRef,
+    });
+    const switchWeapons = useWeaponSwitch({
+      gameManager,
+      weaponManagerRef,
+      myId,
+      keysPressedRef,
+      prevKey1Ref,
+      prevKey2Ref,
+      prevKey3Ref,
+      prevKey4Ref,
+      prevKey5Ref,
+      prevKeyRRef,
+      prevKeyTabRef,
+    });
+    const syncAmmo = useWeaponAmmo({ gameManager, weaponManagerRef, myId });
+
     // Listen for perfect-reload event dispatched by ReloadMeter
     React.useEffect(() => {
       const handler = () => {
@@ -109,108 +140,63 @@ export const PlayerWeapon = React.memo(
       return () => window.removeEventListener("weapon-reload-perfect", handler);
     }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-    // Extract hooks
-    const { fire } = usePlayerWeaponFire({
-      cameraPosition: new THREE.Vector3(),
-      camera: new THREE.Camera(),
-      meshRef,
-      laserBeamRef,
-      laserBeamHideAtRef,
-      beamMeshRef,
-      beamGlowRef,
-      muzzleFlashRef,
-      muzzleFlashHideAtRef,
-      cameraShakeRef,
-      isMobile: gameInput.isMobile,
-      gameManager,
-      weaponManager: weaponManagerRef.current!,
-      collisionSystem: collisionSystemRef.current!,
-      shooterId: myId,
-      canAct,
-      mouseControls,
-      probeFire: false,
-      probeAim: null,
-      gameMode: gameManager?.getGameState().mode ?? "",
-    });
-
-    const { handleKeySwitch, handleScrollSwitch, handleProbeEquip } =
-      useWeaponSwitch({
-        gameManager,
-        weaponManager: weaponManagerRef.current,
-        shooterId: myId,
-        canAct,
-        keysPressedRef,
-        prevKeyRefs: {
-          prevKey1Ref,
-          prevKey2Ref,
-          prevKey3Ref,
-          prevKey4Ref,
-          prevKey5Ref,
-          prevKeyRRef,
-          prevKeyTabRef,
-        },
-        scrollDir: 0,
-        getProbeEquip: () => gameInput.testControl.equip,
-      });
-
-    const { syncAmmo } = useWeaponAmmo({
-      gameManager,
-      weaponManager: weaponManagerRef.current,
-      shooterId: myId,
-    });
-
-    // Main frame loop
     useFrame((state) => {
       const now = Date.now();
+
       if (isPaused || !meshRef.current || !gameManager) return;
 
-      // Grenade charge management
-      const equippedId = weaponManagerRef.current?.getEquipped()?.id;
+      // Recompute canAct from live refs in case React.memo skipped prop update
+      const mePlayer = gameManager.getPlayers().get(myId);
+      const canActNow =
+        canAct &&
+        mePlayer?.respawnAt === undefined &&
+        !isPlayerFrozenRef.current;
+
+      // Weapon switching, key edge tracking and scroll-wheel consumption
+      switchWeapons(canActNow);
+
+      const equippedId = weaponManagerRef.current.getEquipped()?.id;
       const isGrenadeEquipped = equippedId === "grenade";
 
-      if (canAct && isGrenadeEquipped) {
+      // Grenade charge management: hold LMB to charge, release LMB to throw
+      // (Phase BM / docs/MULTIPLAYER_SHOOTER_ROADMAP.md). This must key off
+      // the same button ("leftClick") that fires every other weapon — not
+      // rightClick — otherwise charging and firing use two different inputs.
+      if (canActNow && isGrenadeEquipped) {
         if (
           mouseControls.leftClick &&
-          !weaponManagerRef.current?.isCharging("grenade")
+          !weaponManagerRef.current.isCharging("grenade")
         ) {
-          weaponManagerRef.current?.startCharge("grenade", now);
+          weaponManagerRef.current.startCharge("grenade", now);
         }
-      } else if (weaponManagerRef.current?.isCharging("grenade")) {
-        // Player can no longer act, switched off grenade mid-charge — cancel silently.
-        weaponManagerRef.current?.stopCharge("grenade");
+      } else if (weaponManagerRef.current.isCharging("grenade")) {
+        // Player can no longer act, or switched off grenade mid-charge — cancel silently.
+        weaponManagerRef.current.stopCharge("grenade");
       }
 
-      // Consume scroll input on every frame
-      gameInput.weaponScrollInput.direction = 0;
+      const grenadeReleaseFire =
+        isGrenadeEquipped &&
+        canActNow &&
+        !mouseControls.leftClick &&
+        weaponManagerRef.current.isCharging("grenade");
 
-      // Dev/e2e probe: publish the camera so the probe can compare the
+      // Dev/e2e probe (#482): publish the camera so the probe can compare the
       // firing ray with the reticle. Dev builds only; null in production.
       if (import.meta.env.DEV) gameInput.testControl.camera = state.camera;
 
-      // Dev/e2e probe: a one-shot trigger pull, consumed every frame.
+      // Dev/e2e probe (#497): a one-shot trigger pull, consumed every frame.
       const probeFire = gameInput.testControl.fire;
       gameInput.testControl.fire = false;
-      const probeEquip = gameInput.testControl.equip;
-      if (probeEquip) gameInput.testControl.equip = null;
 
-      // Handle weapon switching
-      handleKeySwitch();
-      handleScrollSwitch();
-      handleProbeEquip();
-
-      // Fire equipped weapon while left-click held; grenade
-      // one exception — charges while held, fires on release.
-      const canActNow = canAct && !isPlayerFrozenRef.current;
+      // Fire the equipped weapon while left-click is held; the grenade is the
+      // one exception — it charges while held and fires on release.
       if (
         ((mouseControls.leftClick || probeFire) &&
           !isGrenadeEquipped &&
           canActNow) ||
-        (isGrenadeEquipped &&
-          canActNow &&
-          !mouseControls.leftClick &&
-          weaponManagerRef.current?.isCharging("grenade"))
+        grenadeReleaseFire
       ) {
-        fire(now);
+        fire(state.camera, now, isGrenadeEquipped);
       }
 
       // Hide laser beam after visible time

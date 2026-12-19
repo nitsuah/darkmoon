@@ -9,7 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-- Refactor: split PlayerWeapon.tsx (605 lines) into usePlayerWeaponFire, useWeaponSwitch, and useWeaponAmmo hooks with tests (#659).
+- Refactor: split `PlayerWeapon.tsx` into `usePlayerWeaponFire`, `useWeaponSwitch` and `useWeaponAmmo` hooks with unchanged behaviour (#659).
+
 
 - Refactor: extract the mouse and touch listener effect from `Solo.tsx` into a `usePointerTouchInput` hook (#643).
 - Refactor: extract gallery target helpers (ROWS, TargetDef, buildTargetDefs, TARGET_DEFS, TargetState, computeGalleryAward, FIRST_TARGET_ID, pickTargetToRaise, makeTargetState, secureRandom) into `src/pages/Solo/components/galleryTargets.ts` (#641).
@@ -44,7 +45,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CI: run the risk guard from the trusted base-branch workflow after bootstrap.
 
 - CI: pull requests now run the shared risk guard check (`.github/workflows/risk-guard.yml`) (#577).
-
 ### Fixed
 
 - **Reticle-aimed shots** — normal shots now start on the camera ray through the viewport-centre reticle, so hit detection follows the aim line instead of a parallel line above it (#578).
