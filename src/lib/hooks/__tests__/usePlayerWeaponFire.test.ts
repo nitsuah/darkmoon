@@ -56,8 +56,6 @@ describe("usePlayerWeaponFire", () => {
     });
 
     meshRef = { current: new THREE.Group() };
-    meshRef.current.position.set(0, 0, 0);
-
     laserBeamRef = { current: new THREE.Group() };
     laserBeamHideAtRef = { current: 0 };
     beamMeshRef = { current: new THREE.Mesh() };
@@ -65,7 +63,7 @@ describe("usePlayerWeaponFire", () => {
     muzzleFlashRef = { current: new THREE.PointLight() };
     muzzleFlashHideAtRef = { current: 0 };
     cameraShakeRef = { current: new THREE.Vector3() };
-    camera = new THREE.PerspectiveCamera();
+    camera = new THREE.PerspectiveCamera(75, 1, 0.1, 1000);
     camera.position.set(0, 1, 0);
     cameraPosition = new THREE.Vector3(0, 1, 0);
   });
@@ -100,8 +98,7 @@ describe("usePlayerWeaponFire", () => {
     },
     probeFire: false,
     probeAim: null,
-    probeEquip: null,
-    gameMode: "",
+    gameMode: "none",
   });
 
   it("returns fire function", () => {

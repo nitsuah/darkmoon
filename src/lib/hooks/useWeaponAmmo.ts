@@ -7,9 +7,9 @@ export interface UseWeaponAmmoProps {
   /** Weapon manager for ammo/reserve queries */
   weaponManager: {
     getEquipped: () => { id: string } | null;
-    getAmmo: (id: string) => number;
-    getReloadProgress: (id: string) => number;
-    getReserveAmmo: (id: string) => number;
+    getAmmo: (id: string) => number | null;
+    getReloadProgress: (id: string) => number | null;
+    getReserveAmmo: (id: string) => number | null | undefined;
   };
   /** Current player ID */
   shooterId: string;

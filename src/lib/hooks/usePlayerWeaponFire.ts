@@ -1,6 +1,7 @@
+import { shotOriginOnAimRay } from "../aimOrigin";
 import * as React from "react";
 import * as THREE from "three";
-import { processFiring, type FireParams, type FireResult } from "./usePlayerWeapon";
+import { processFiring, type FireParams } from "./usePlayerWeapon";
 
 const LASER_BEAM_VISIBLE_MS = 250;
 
@@ -49,8 +50,6 @@ export interface UsePlayerWeaponFireProps {
   probeFire: boolean;
   /** Dev/e2e probe aim point */
   probeAim: (() => THREE.Vector3) | null;
-  /** Dev/e2e probe equip */
-  probeEquip: string | null;
   /** Game state mode */
   gameMode: string;
 }
@@ -79,7 +78,6 @@ export function usePlayerWeaponFire({
   mouseControls,
   probeFire,
   probeAim,
-  probeEquip,
   gameMode,
 }: UsePlayerWeaponFireProps) {
   // Per-instance scratch objects reused per frame to avoid GC churn
@@ -103,6 +101,16 @@ export function usePlayerWeaponFire({
 
       const equipped = weaponManager.getEquipped();
       const isGrenadeEquipped = equipped?.id === "grenade";
+
+      // Grenade charge management: hold LMB to charge, release LMB to throw
+      if (isGrenadeEquipped && canAct) {
+        if (mouseControls.leftClick && !weaponManager.isCharging("grenade")) {
+          weaponManager.startCharge("grenade", now);
+        }
+      } else if (weaponManager.isCharging("grenade")) {
+        weaponManager.stopCharge("grenade");
+      }
+
       const grenadeReleaseFire =
         isGrenadeEquipped && canAct && !mouseControls.leftClick && weaponManager.isCharging("grenade");
 
@@ -150,8 +158,6 @@ export function usePlayerWeaponFire({
         }
 
         if (!probeAim && !aimAssisted && !isGrenadeEquipped) {
-          // shotOriginOnAimRay imported from lib/aimOrigin
-          const { shotOriginOnAimRay } = require("../../aimOrigin");
           fireOrigin.current.copy(
             shotOriginOnAimRay(fireOrigin.current, cameraPosition, fireDir.current),
           );

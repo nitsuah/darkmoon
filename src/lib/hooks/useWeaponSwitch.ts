@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/immutability */
 import * as React from "react";
 import { KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_R, KEY_TAB } from "../../components/utils";
 import type { GameManager } from "@/components/GameManager";
@@ -17,7 +18,7 @@ export interface UseWeaponSwitchProps {
   weaponManager: {
     equip: (id: string) => boolean;
     getEquipped: () => { id: string } | null;
-    getAmmo: (id: string) => number;
+    getAmmo: (id: string) => number | null;
     isReloading: (id: string) => boolean;
     startReload: (id: string) => void;
   };
@@ -108,19 +109,12 @@ export function useWeaponSwitch({
     }
 
     // Update prev key refs (mutating refs is expected here, matches original behavior)
-    // eslint-disable-next-line react-hooks/immutability
     prevKeyRefs.prevKey1Ref.current = key1;
-    // eslint-disable-next-line react-hooks/immutability
     prevKeyRefs.prevKey2Ref.current = key2;
-    // eslint-disable-next-line react-hooks/immutability
     prevKeyRefs.prevKey3Ref.current = key3;
-    // eslint-disable-next-line react-hooks/immutability
     prevKeyRefs.prevKey4Ref.current = key4;
-    // eslint-disable-next-line react-hooks/immutability
     prevKeyRefs.prevKey5Ref.current = key5;
-    // eslint-disable-next-line react-hooks/immutability
     prevKeyRefs.prevKeyRRef.current = keyR;
-    // eslint-disable-next-line react-hooks/immutability
     prevKeyRefs.prevKeyTabRef.current = keyTab;
   }, [canAct, keysPressedRef, prevKeyRefs, weaponManager, updateWeapon]);
 

@@ -4,24 +4,10 @@ import { useFrame } from "@react-three/fiber";
 import type { GameManager } from "../../../components/GameManager";
 import type { WeaponManager } from "../../../components/combat/WeaponManager";
 import { CollisionSystem } from "../../../components/CollisionSystem";
-import { KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_R, KEY_TAB } from "../../utils";
-import { processFiring } from "../../../lib/hooks/usePlayerWeapon";
-import { shotOriginOnAimRay } from "../../../lib/aimOrigin";
 import * as gameInput from "../../../lib/gameInput";
 import { usePlayerWeaponFire } from "../../../lib/hooks/usePlayerWeaponFire";
 import { useWeaponSwitch } from "../../../lib/hooks/useWeaponSwitch";
 import { useWeaponAmmo } from "../../../lib/hooks/useWeaponAmmo";
-
-/**
- * Secure random utility for visual effects (non-cryptographic).
- * Uses crypto.getRandomValues() to avoid CodeQL insecure-randomness alerts.
- * These are for visual camera shake only, not security-sensitive operations.
- */
-function secureRandom(): number {
-  const array = new Uint32Array(1);
-  crypto.getRandomValues(array);
-  return array[0] / 0x100000000;
-}
 
 interface PlayerWeaponProps {
   /** Player mesh ref */
@@ -38,14 +24,11 @@ interface PlayerWeaponProps {
   };
   /** Key press state */
   keysPressedRef: React.RefObject<Record<string, boolean>>;
-  /** Socket client for network updates */
-  socketClient: {
-    emit: (event: string, data: unknown) => void;
-    id?: string;
-  } | null;
+  /** Socket client network updates */
+  socketClient: { emit: (event: string, data: unknown) => void; id?: string; } | null;
   /** Current player ID */
   currentPlayerId: string;
-  /** Game manager for player state */
+  /** Game manager player state */
   gameManager: GameManager | null;
   /** Viewport size */
   size: { width: number; height: number };
@@ -144,13 +127,12 @@ export const PlayerWeapon = React.memo(
       mouseControls,
       probeFire: false,
       probeAim: null,
-      probeEquip: null,
       gameMode: gameManager?.getGameState().mode ?? "",
     });
 
     const { handleKeySwitch, handleScrollSwitch, handleProbeEquip } = useWeaponSwitch({
       gameManager,
-      weaponManager: weaponManagerRef.current as any,
+      weaponManager: weaponManagerRef.current,
       shooterId: myId,
       canAct,
       keysPressedRef,
@@ -169,27 +151,20 @@ export const PlayerWeapon = React.memo(
 
     const { syncAmmo } = useWeaponAmmo({
       gameManager,
-      weaponManager: weaponManagerRef.current as any,
+      weaponManager: weaponManagerRef.current,
       shooterId: myId,
     });
 
+    // Main frame loop
     useFrame((state) => {
       const now = Date.now();
-
       if (isPaused || !meshRef.current || !gameManager) return;
-
-      // Recompute canAct from live refs in case React.memo skipped prop update
-      const mePlayer = gameManager.getPlayers().get(myId);
-      const canActNow =
-        canAct &&
-        mePlayer?.respawnAt === undefined &&
-        !isPlayerFrozenRef.current;
 
       // Grenade charge management
       const equippedId = weaponManagerRef.current?.getEquipped()?.id;
       const isGrenadeEquipped = equippedId === "grenade";
 
-      if (canActNow && isGrenadeEquipped) {
+      if (canAct && isGrenadeEquipped) {
         if (
           mouseControls.leftClick &&
           !weaponManagerRef.current?.isCharging("grenade")
@@ -197,11 +172,11 @@ export const PlayerWeapon = React.memo(
           weaponManagerRef.current?.startCharge("grenade", now);
         }
       } else if (weaponManagerRef.current?.isCharging("grenade")) {
+        // Player can no longer act, switched off grenade mid-charge — cancel silently.
         weaponManagerRef.current?.stopCharge("grenade");
       }
 
       // Consume scroll input on every frame
-      const scrollDir = gameInput.weaponScrollInput.direction;
       gameInput.weaponScrollInput.direction = 0;
 
       // Dev/e2e probe: publish the camera so the probe can compare the
@@ -213,15 +188,22 @@ export const PlayerWeapon = React.memo(
       gameInput.testControl.fire = false;
       const probeEquip = gameInput.testControl.equip;
       if (probeEquip) gameInput.testControl.equip = null;
-      const probeAim = gameInput.testControl.aimPoint;
 
       // Handle weapon switching
       handleKeySwitch();
       handleScrollSwitch();
-      if (probeEquip) handleProbeEquip();
+      handleProbeEquip();
 
-      // Fire weapon
-      fire(now);
+      // Fire equipped weapon while left-click held; grenade
+      // one exception — charges while held, fires on release.
+      const canActNow = canAct && !isPlayerFrozenRef.current;
+      if (
+        ((mouseControls.leftClick || probeFire) && !isGrenadeEquipped && canActNow) ||
+        (isGrenadeEquipped && canActNow && !mouseControls.leftClick &&
+          weaponManagerRef.current?.isCharging("grenade"))
+      ) {
+        fire(now);
+      }
 
       // Hide laser beam after visible time
       if (laserBeamRef.current && now >= laserBeamHideAtRef.current) {
