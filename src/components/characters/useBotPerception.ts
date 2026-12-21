@@ -1,73 +1,61 @@
-import * as React from "react";
 import * as THREE from "three";
-import CollisionSystem from "../CollisionSystem";
-import { GameState } from "../GameManager";
+import { GameState } from "../../components/GameManager";
+import { BotConfig } from "./useBotAI";
 
-export interface PerceptionConfig {
-  tagDistance: number;
-  chaseRadius: number;
-  fireRange: number;
-}
-
-export interface TargetInfo {
-  position: THREE.Vector3;
+export interface PerceptionState {
   distance: number;
+  isInTagRange: boolean;
+  isInFireRange: boolean;
+  isFleeing: boolean;
+  isChasing: boolean;
   direction: THREE.Vector3;
-  inTagRange: boolean;
-  inChaseRange: boolean;
-  inFireRange: boolean;
-  hasLineOfSight: boolean;
-  isEnemy: boolean;
-}
-
-export interface BotPerceptionProps {
-  botPosition: THREE.Vector3;
-  targetPosition: THREE.Vector3;
-  botTeam?: "a" | "b";
-  targetTeam?: "a" | "b";
-  gameState: GameState;
-  collisionSystem: React.RefObject<CollisionSystem | null>;
-  config: PerceptionConfig;
 }
 
 export function useBotPerception({
-  botPosition,
-  targetPosition,
-  botTeam,
-  targetTeam,
+  meshRef,
+  targetPositionRef,
+  isIt,
+  targetIsIt,
   gameState,
-  collisionSystem,
   config,
-}: BotPerceptionProps): TargetInfo {
-  const diff = new THREE.Vector3().subVectors(targetPosition, botPosition);
-  const distance = diff.length();
-  const direction =
-    distance > 0 ? diff.clone().normalize() : new THREE.Vector3(0, 0, 0);
-
-  const inTagRange = distance <= config.tagDistance;
-  const inChaseRange = distance <= config.chaseRadius;
-  const inFireRange = distance <= config.fireRange;
-
-  let hasLineOfSight = true;
-  if (collisionSystem.current && gameState.isActive) {
-    // Same muzzle and torso heights as the bot shot check in pages/Solo/components/Bots.tsx.
-    hasLineOfSight = collisionSystem.current.hasLineOfSight(
-      botPosition.clone().setY(botPosition.y + 1.2),
-      targetPosition.clone().setY(targetPosition.y + 0.8),
-    );
+}: {
+  meshRef: React.RefObject<THREE.Group>;
+  targetPositionRef: React.RefObject<[number, number, number]>;
+  isIt: boolean;
+  targetIsIt: boolean;
+  gameState: GameState;
+  config: BotConfig;
+}): PerceptionState {
+  const botPos = meshRef.current?.position;
+  if (!botPos) {
+    return {
+      distance: 0,
+      isInTagRange: false,
+      isInFireRange: false,
+      isFleeing: false,
+      isChasing: false,
+      direction: new THREE.Vector3(),
+    };
   }
 
-  const isEnemy =
-    botTeam !== undefined && targetTeam !== undefined && botTeam !== targetTeam;
+  const targetPos = new THREE.Vector3(...targetPositionRef.current);
+  const distance = botPos.distanceTo(targetPos);
+  const isInTagRange = distance <= config.tagDistance;
+  const isInFireRange = distance <= (config.fireRange ?? 10);
+  const isFleeing = targetIsIt && gameState.mode === "tag" && distance < config.chaseRadius;
+  const isChasing = isIt && gameState.mode === "tag" && distance > 0;
+
+  const direction = new THREE.Vector3();
+  if (distance > 0) {
+    direction.subVectors(targetPos, botPos).normalize();
+  }
 
   return {
-    position: targetPosition.clone(),
     distance,
+    isInTagRange,
+    isInFireRange,
+    isFleeing,
+    isChasing,
     direction,
-    inTagRange,
-    inChaseRange,
-    inFireRange,
-    hasLineOfSight,
-    isEnemy,
   };
 }
