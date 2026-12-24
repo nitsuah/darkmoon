@@ -1,5 +1,5 @@
 # Bugs
 
-> Generated from open `bot:journey` / `bot:review` issues in [nitsuah/darkmoon](https://github.com/nitsuah/darkmoon/issues). Don’t edit this file by hand: fix or close the issue. Updated 2026-12-24 by [the nightly journey run](https://github.com/nitsuah/darkmoon/actions/runs/51535994361).
+> Generated from open `bot:journey` / `bot:review` issues in [nitsuah/darkmoon](https://github.com/nitsuah/darkmoon/issues). Don’t edit this file by hand: fix or close the issue. Updated 2026-12-24 by [the nightly journey run](https://github.com/nitsuah/darkmoon/actions/runs/51538722270).
 
 No open bot issues. 🎉
