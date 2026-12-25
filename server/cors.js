@@ -73,24 +73,52 @@ export const parseAllowedOrigins = (envValue, onUnsafeWildcard) => {
 export const isUnsafeWildcard = (entry) => entry === "*";
 
 /**
- * Escape regex metacharacters, leaving `*` intact so it can become a
- * single-label wildcard.
+ * Match an origin against an allow-list entry that contains `*` wildcards.
  *
- * Without escaping, an entry like `https://darkmoon-dev.netlify.app` would be
- * compiled with `.` as "any character" and would match hostile look-alike
+ * Every character of the entry matches itself, so `.` is a literal dot and
+ * an entry like `https://darkmoon-dev.netlify.app` cannot match look-alike
  * origins such as `https://darkmoon-devxnetlify.app`.
  *
- * `*` expands to `[^.]*` rather than `.*` so it matches only within a single
- * DNS label. A cross-label `.*` would let a deploy-preview pattern like
- * `https://deploy-preview-*--darkmoon-dev.netlify.app` also match an origin
- * with extra, attacker-controlled subdomains spliced into the wildcard slot
- * (e.g. `https://deploy-preview-1.attacker.example--darkmoon-dev.netlify.app`).
+ * `*` matches a run of characters that contains no `.`, so it matches only
+ * within a single DNS label. A cross-label wildcard would let a deploy-preview
+ * pattern like `https://deploy-preview-*--darkmoon-dev.netlify.app` also match
+ * an origin with extra, attacker-controlled subdomains spliced into the
+ * wildcard slot (e.g. `https://deploy-preview-1.attacker.example--darkmoon-dev.netlify.app`).
  *
- * @param {string} pattern - Allow-list entry.
- * @returns {string} Regex source escaped everywhere except `*`.
+ * Implemented as a set-of-positions scan over plain strings rather than by
+ * building a RegExp from the entry.
+ *
+ * @param {string} origin - Browser-supplied `Origin` header.
+ * @param {string} pattern - Allow-list entry containing at least one `*`.
+ * @returns {boolean} True when the whole origin matches the entry.
  */
-const escapeExceptWildcard = (pattern) =>
-  pattern.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^.]*");
+const matchesWildcardEntry = (origin, pattern) => {
+  const end = origin.length;
+  // Positions in `origin` that the entry consumed so far.
+  let reachable = new Set([0]);
+
+  for (let j = 0; j < pattern.length; j++) {
+    const next = new Set();
+
+    if (pattern[j] === "*") {
+      for (const start of reachable) {
+        for (let i = start; i <= end; i++) {
+          next.add(i);
+          if (i === end || origin[i] === ".") break;
+        }
+      }
+    } else {
+      for (const i of reachable) {
+        if (i < end && origin[i] === pattern[j]) next.add(i + 1);
+      }
+    }
+
+    if (next.size === 0) return false;
+    reachable = next;
+  }
+
+  return reachable.has(end);
+};
 
 /**
  * Test a single origin against a single allow-list entry.
@@ -106,7 +134,7 @@ export const matchesOrigin = (origin, allowedOrigin) => {
 
   if (!allowedOrigin.includes("*")) return origin === allowedOrigin;
 
-  return new RegExp(`^${escapeExceptWildcard(allowedOrigin)}$`).test(origin);
+  return matchesWildcardEntry(origin, allowedOrigin);
 };
 
 /**
