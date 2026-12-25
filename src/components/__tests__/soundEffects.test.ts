@@ -9,6 +9,9 @@ import {
   playWalkSoundImpl,
   playWeaponFireSoundImpl,
   playHitSoundImpl,
+  playLandingSoundScaledImpl,
+  playRCSSoundImpl,
+  playSprintSoundImpl,
   stopJetpackThrustSoundImpl,
 } from "../soundEffects";
 
@@ -67,6 +70,43 @@ describe("soundEffects", () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
+  });
+
+  it("plays the RCS burst, sprint step and scaled landing with their own envelopes", () => {
+    const rcs = makeContext();
+    playRCSSoundImpl(rcs.ctx as never, rcs.sfxGain as never, 0.2);
+    expect(rcs.gain.gain.linearRampToValueAtTime).toHaveBeenCalledWith(
+      0.2 * 0.25,
+      10.01,
+    );
+    expect(rcs.osc.stop).toHaveBeenCalledWith(10.08);
+
+    const sprint = makeContext();
+    playSprintSoundImpl(sprint.ctx as never, sprint.sfxGain as never, 0.2);
+    expect(sprint.gain.gain.linearRampToValueAtTime).toHaveBeenCalledWith(
+      0.2 * 0.35,
+      10.01,
+    );
+    expect(sprint.osc.stop).toHaveBeenCalledWith(10.12);
+
+    // velocity * 2 is clamped to 0.1..1, so a hard landing peaks at full impact.
+    for (const [velocity, impact] of [
+      [0, 0.1],
+      [0.25, 0.5],
+      [5, 1],
+    ]) {
+      const land = makeContext();
+      playLandingSoundScaledImpl(
+        land.ctx as never,
+        land.sfxGain as never,
+        0.2,
+        velocity,
+      );
+      const [peak, at] =
+        land.gain.gain.linearRampToValueAtTime.mock.calls[0] ?? [];
+      expect(peak).toBeCloseTo(0.2 * 0.6 * impact);
+      expect(at).toBeCloseTo(10.01);
+    }
   });
 
   it("plays one-shot effects without throwing", () => {

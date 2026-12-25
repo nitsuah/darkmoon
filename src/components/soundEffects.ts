@@ -262,3 +262,83 @@ export function stopJetpackThrustSoundImpl(
     // ignore
   }
 }
+
+export function playRCSSoundImpl(
+  ctx: AudioContext,
+  sfxGain: GainNode,
+  sfxVolume: number,
+) {
+  try {
+    const { osc, gain } = createOscillatorWithGain(ctx, "square", 150);
+
+    // Short burst
+    gain.gain.value = 0;
+    gain.gain.linearRampToValueAtTime(sfxVolume * 0.25, ctx.currentTime + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
+
+    osc.connect(gain);
+    gain.connect(sfxGain);
+
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + 0.08);
+  } catch {
+    // Silently fail
+  }
+}
+
+export function playSprintSoundImpl(
+  ctx: AudioContext,
+  sfxGain: GainNode,
+  sfxVolume: number,
+) {
+  try {
+    const { osc, gain } = createOscillatorWithGain(
+      ctx,
+      "sine",
+      120 + secureRandom() * 30,
+    );
+
+    gain.gain.value = 0;
+    gain.gain.linearRampToValueAtTime(sfxVolume * 0.35, ctx.currentTime + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
+
+    osc.connect(gain);
+    gain.connect(sfxGain);
+
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + 0.12);
+  } catch {
+    // Silently fail
+  }
+}
+
+export function playLandingSoundScaledImpl(
+  ctx: AudioContext,
+  sfxGain: GainNode,
+  sfxVolume: number,
+  velocity: number,
+) {
+  try {
+    // Scale impact by velocity (clamp between 0.1 and 1.0)
+    const impact = Math.min(1.0, Math.max(0.1, velocity * 2));
+
+    const { osc, gain } = createOscillatorWithGain(ctx, "sine", 180);
+    osc.frequency.setValueAtTime(180, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(40, ctx.currentTime + 0.2);
+
+    gain.gain.value = 0;
+    gain.gain.linearRampToValueAtTime(
+      sfxVolume * 0.6 * impact,
+      ctx.currentTime + 0.01,
+    );
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.2);
+
+    osc.connect(gain);
+    gain.connect(sfxGain);
+
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + 0.2);
+  } catch {
+    // Silently fail
+  }
+}

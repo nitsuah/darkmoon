@@ -1,9 +1,10 @@
 import * as React from "react";
 import * as THREE from "three";
-import { Socket } from "socket.io-client";
 import { useFrame } from "@react-three/fiber";
-import type { Clients } from "../../types/socket";
-import GameManager, { GameState } from "../GameManager";
+import type {
+  PlayerCharacterHandle,
+  PlayerCharacterProps,
+} from "./PlayerCharacter.types";
 import { SHIFT } from "../utils";
 import SpacemanModel from "../SpacemanModel";
 import { createTagLogger } from "../../lib/utils/logger";
@@ -32,40 +33,7 @@ type WindowWithPlayerFreeze = typeof globalThis & {
   __playerFreezeUntil?: number;
 };
 
-export interface PlayerCharacterProps {
-  keysPressedRef: React.MutableRefObject<{ [key: string]: boolean }>;
-  socketClient: Socket | null;
-  mouseControls: {
-    leftClick: boolean;
-    rightClick: boolean;
-    middleClick: boolean;
-    mouseX: number;
-    mouseY: number;
-  };
-  clients: Clients;
-  gameManager: GameManager | null;
-  currentPlayerId: string;
-  joystickMove: { x: number; y: number };
-  joystickCamera: { x: number; y: number };
-  lastWalkSoundTimeRef: React.MutableRefObject<number>;
-  isPaused: boolean;
-  onPositionUpdate?: (position: [number, number, number]) => void;
-  setBot1GotTagged?: (timestamp: number) => void;
-  setBot2GotTagged?: (timestamp: number) => void;
-  setGameState?: React.Dispatch<React.SetStateAction<GameState>>;
-  showHitboxes?: boolean;
-  mobileJetpackTrigger?: React.MutableRefObject<boolean>;
-  onTagSuccess?: () => void;
-  // Added for IT state management
-  playerIsIt?: boolean;
-  setPlayerIsIt?: (isIt: boolean) => void;
-  setBotIsIt?: (isIt: boolean) => void;
-}
-
-export interface PlayerCharacterHandle {
-  resetPosition: () => void;
-  freezePlayer: (duration: number) => void;
-}
+export type { PlayerCharacterHandle, PlayerCharacterProps };
 
 export const PlayerCharacter = React.forwardRef<
   PlayerCharacterHandle,
