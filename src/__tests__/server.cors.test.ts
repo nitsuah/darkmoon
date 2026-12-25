@@ -308,6 +308,22 @@ describe("server CORS policy", () => {
     });
   });
 
+  it("matches entries with two wildcards on long origins quickly", () => {
+    const options = createCorsOptions(["https://*-*.example.com"]);
+    const check = (origin: string) => {
+      const callback = vi.fn();
+      options.origin(origin, callback);
+      return callback.mock.calls[0][1] === true;
+    };
+    const started = performance.now();
+
+    expect(check("https://" + "a-".repeat(4000) + ".example.com")).toBe(true);
+    expect(check("https://" + "a-".repeat(4000) + ".example.org")).toBe(false);
+    expect(check("https://a-b.example.com")).toBe(true);
+    expect(check("https://a.b-c.example.com")).toBe(false);
+    expect(performance.now() - started).toBeLessThan(500);
+  });
+
   describe("createCorsOptions", () => {
     it("exposes the shared HTTP + WebSocket policy", () => {
       const options = createCorsOptions(["https://darkmoon-dev.netlify.app"]);

@@ -45,7 +45,9 @@ COPY package*.json ./
 RUN npm ci
 RUN npx playwright install chromium
 COPY . .
-RUN mkdir -p /app/node_modules/.vite-temp && chmod -R 775 /app/node_modules/.vite-temp
+# Vitest writes its cache and coverage under /app, so the unprivileged user owns it
+RUN mkdir -p /app/node_modules/.vite-temp && chown -R node:node /app
+USER node
 CMD ["npm", "run", "test:run"]
 
 # ================================

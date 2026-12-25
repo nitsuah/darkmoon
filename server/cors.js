@@ -103,6 +103,8 @@ const matchesWildcardEntry = (origin, pattern) => {
     if (pattern[j] === "*") {
       for (const start of reachable) {
         for (let i = start; i <= end; i++) {
+          // Starts come in ascending order, so an earlier one already covered the rest of this label
+          if (next.has(i)) break;
           next.add(i);
           if (i === end || origin[i] === ".") break;
         }
