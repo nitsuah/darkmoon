@@ -7,6 +7,8 @@ updates:
   # Includes both regular updates and security updates
   - package-ecosystem: 'npm'
     directory: '/'
+    cooldown:
+      default-days: 7
     schedule:
       interval: 'weekly'
       day: 'monday'
@@ -30,12 +32,18 @@ updates:
       # Remove once the plugin ships an eslint-10-compatible release.
       - dependency-name: 'eslint'
         update-types: ['version-update:semver-major']
+      # typescript 7 breaks npm ci (ERESOLVE): @typescript-eslint 8 caps its
+      # peer dep below 6.1. Remove once typescript-eslint supports 7.
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
     commit-message:
       prefix: 'chore(deps)'
 
   # Enable version updates for GitHub Actions
   - package-ecosystem: 'github-actions'
     directory: '/'
+    cooldown:
+      default-days: 7
     schedule:
       interval: 'weekly'
       day: 'monday'

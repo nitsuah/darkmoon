@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Build: return to TypeScript 6 and resync `package-lock.json`, so `npm ci` passes again. TypeScript 7 is held back until typescript-eslint supports it.
+
 - Build: resync `package-lock.json` with `package.json` so `npm ci` passes again.
 
 - Refactor: split `PlayerWeapon.tsx` into `usePlayerWeaponFire`, `useWeaponSwitch` and `useWeaponAmmo` hooks with unchanged behaviour (#659).
