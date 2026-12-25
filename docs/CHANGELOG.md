@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- CI: match the Playwright image to the locked package version, so the nightly journeys can find their browsers.
+
 - Refactor: bring three files under 500 lines with unchanged behaviour. `Bots.tsx` hands weapon fire to a `useBotWeapons` hook (#660), `SoundManager.ts` plays the RCS, sprint and scaled landing sounds through `soundEffects.ts` (#661), and the `PlayerCharacter.tsx` prop types live in `PlayerCharacter.types.ts` (#662).
 
 - Build: return to TypeScript 6 and resync `package-lock.json`, so `npm ci` passes again. TypeScript 7 is held back until typescript-eslint supports it.
