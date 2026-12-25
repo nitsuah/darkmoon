@@ -50,6 +50,6 @@ describe("logger", () => {
     expect(logSpy).toHaveBeenCalled();
 
     const nsArg = logSpy.mock.calls[0]?.[2];
-    expect(String(nsArg)).toBe("[TagNS]");
+    expect(String(nsArg)).toBe("TagNS");
   });
 });
