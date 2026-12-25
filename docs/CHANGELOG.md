@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CI: the movement check allows for its own measurement noise, and the test image runs as a non-root user.
 
 - CI: clear the Semgrep findings. Pin GitHub Actions to commit SHAs, match CORS wildcard entries and profanity words by string scan, and pass log format strings as constants. No behaviour change.
+- CI: match the Playwright image to the locked package version, so the nightly journeys can find their browsers.
 
 - Refactor: bring three files under 500 lines with unchanged behaviour. `Bots.tsx` hands weapon fire to a `useBotWeapons` hook (#660), `SoundManager.ts` plays the RCS, sprint and scaled landing sounds through `soundEffects.ts` (#661), and the `PlayerCharacter.tsx` prop types live in `PlayerCharacter.types.ts` (#662).
 
