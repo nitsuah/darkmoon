@@ -12,7 +12,7 @@ interface MobileActionButtonProps {
 }
 
 /** What is holding the button: a pointer id, a key, or a click with neither. */
-type PressSource = number | "key" | "click";
+type PressSource = number | `key:${string}` | "click";
 
 const DOUBLE_TAP_WINDOW = 300;
 // Only for clicks that have no "up" event (screen readers, element.click()).
@@ -101,14 +101,16 @@ export const MobileActionButton: React.FC<MobileActionButtonProps> = ({
     if (!isActivationKey(e.key)) return;
     e.preventDefault();
     e.stopPropagation();
-    if (!e.repeat) press("key");
+    if (!e.repeat) press(`key:${e.key}`);
   };
 
   const handleKeyUp = (e: React.KeyboardEvent) => {
-    if (!isActivationKey(e.key)) return;
+    // Only the key that pressed the button releases it. Any other keyup goes on
+    // to the game, which may still think that key is down.
+    if (sourceRef.current !== `key:${e.key}`) return;
     e.preventDefault();
     e.stopPropagation();
-    release("key");
+    release(sourceRef.current);
   };
 
   const handleClick = (e: React.MouseEvent) => {
@@ -128,7 +130,10 @@ export const MobileActionButton: React.FC<MobileActionButtonProps> = ({
       onLostPointerCapture={handlePointerEnd}
       onKeyDown={handleKeyDown}
       onKeyUp={handleKeyUp}
-      onBlur={() => release("key")}
+      onBlur={() => {
+        // The keyup will go elsewhere once focus has moved.
+        if (typeof sourceRef.current === "string") release();
+      }}
       className={`mobile-action-button ${position}${pressed ? " pressed" : ""}`}
       style={{ WebkitTouchCallout: "none" }}
       variant="primary"

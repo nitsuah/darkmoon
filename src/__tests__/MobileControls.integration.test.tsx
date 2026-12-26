@@ -203,6 +203,28 @@ describe("MobileActionButton", () => {
     window.removeEventListener("keydown", onWindowKey);
   });
 
+  it("releases only for the key that pressed, and on focus loss", () => {
+    const { button } = renderButton();
+    const onWindowKeyUp = vi.fn();
+    window.addEventListener("keyup", onWindowKeyUp);
+
+    fireEvent.keyUp(button, { key: " " });
+    expect(onWindowKeyUp).toHaveBeenCalledTimes(1);
+
+    fireEvent.keyDown(button, { key: "Enter" });
+    fireEvent.keyDown(button, { key: " " });
+    fireEvent.keyUp(button, { key: " " });
+    expectCalls(1, 0);
+    expect(onWindowKeyUp).toHaveBeenCalledTimes(2);
+
+    act(() => {
+      button.focus();
+      button.blur();
+    });
+    expectCalls(1, 1);
+    window.removeEventListener("keyup", onWindowKeyUp);
+  });
+
   it("presses then releases for a click with no pointer or key", () => {
     vi.useFakeTimers();
     const { button } = renderButton();
