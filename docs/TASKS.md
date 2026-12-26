@@ -49,6 +49,7 @@ see those files rather than a duplicated narrative here._
   - First candidate (findings ledger F-20260916-04): split `useBotAI.ts` into perception, movement and combat hooks. It's the lowest-risk start, because `src/__tests__/useBotAI.test.ts` and `useBotAI.unit.test.tsx` already pin its behavior. Done when the three hooks exist, `useBotAI` composes them, and both test files pass unchanged.
   - `characters/player/PlayerWeapon.tsx` split into `usePlayerWeaponFire`, `useWeaponSwitch` and `useWeaponAmmo` hooks with behaviour unchanged (#659). Done.
   - `pages/Solo/components/Bots.tsx`, `components/SoundManager.ts` and `components/characters/PlayerCharacter.tsx` brought under 500 lines with behaviour unchanged (#660, #661, #662). Done.
+  - `server/index.js` brought under 500 lines with behaviour unchanged: HTTP routes moved to `server/httpApp.js`, match handlers to `server/matchHandlers.js` (#664). Done.
 
 - [ ] **[Phase E remaining] Over-the-shoulder aim camera + combat music** — remaining Phase E items after PR #391 landed most of the polish pass.
   - Priority: P2
