@@ -2,7 +2,7 @@ import React from "react";
 import "../../styles/Button.css";
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  onClick: () => void;
+  onClick: (event: React.MouseEvent<HTMLButtonElement>) => void;
   children: React.ReactNode;
   className?: string;
   variant?: "primary" | "secondary" | "danger" | "warning" | "info" | "success";

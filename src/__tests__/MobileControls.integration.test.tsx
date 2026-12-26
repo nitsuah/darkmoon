@@ -3,8 +3,8 @@
  * Tests joystick and button rendering and basic behavior
  */
 
-import { describe, it, expect, beforeEach, vi } from "vitest";
-import { render, fireEvent } from "@testing-library/react";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { render, fireEvent, act } from "@testing-library/react";
 import { MobileControls } from "../components/MobileControls";
 import { MobileJoystick } from "../components/MobileJoystick";
 import { MobileActionButton } from "../components/21st.dev/MobileActionButton";
@@ -68,6 +68,10 @@ describe("MobileActionButton", () => {
     mockOnRelease = vi.fn();
   });
 
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("should render button", () => {
     const { getByText } = render(
       <MobileActionButton
@@ -80,40 +84,178 @@ describe("MobileActionButton", () => {
     expect(getByText("Jump")).toBeTruthy();
   });
 
-  it("should call onPress on touch start", () => {
-    const { container } = render(
+  const renderButton = (
+    props: Partial<React.ComponentProps<typeof MobileActionButton>> = {},
+  ) => {
+    const view = render(
       <MobileActionButton
         onPress={mockOnPress}
         onRelease={mockOnRelease}
         label="Jump"
-        position="bottom-right"
+        {...props}
       />,
     );
+    return { ...view, button: view.getByRole("button", { name: "Jump" }) };
+  };
+  const touch = { pointerId: 1, pointerType: "touch", button: 0 };
+  const expectCalls = (presses: number, releases: number) => {
+    expect(mockOnPress).toHaveBeenCalledTimes(presses);
+    expect(mockOnRelease).toHaveBeenCalledTimes(releases);
+  };
 
-    const button = container.querySelector(".mobile-action-button");
-    expect(button).toBeTruthy();
+  it("presses once and releases once for a touch and its click", () => {
+    vi.useFakeTimers();
+    const { button } = renderButton();
 
-    fireEvent.touchStart(button!);
+    fireEvent.pointerDown(button, touch);
+    expectCalls(1, 0);
+    fireEvent.pointerUp(button, touch);
+    fireEvent.lostPointerCapture(button, touch);
+    fireEvent.click(button, { detail: 1 });
+    act(() => {
+      vi.runAllTimers();
+    });
 
-    expect(mockOnPress).toHaveBeenCalledTimes(1);
+    expectCalls(1, 1);
   });
 
-  it("should call onRelease on touch end", () => {
-    const { container } = render(
+  it("captures the pointer on press", () => {
+    const { button } = renderButton();
+    const capture = vi.fn();
+    button.setPointerCapture = capture;
+
+    fireEvent.pointerDown(button, { ...touch, pointerId: 7 });
+
+    expect(capture).toHaveBeenCalledWith(7);
+  });
+
+  it.each(["pointerCancel", "lostPointerCapture"] as const)(
+    "releases on %s",
+    (type) => {
+      const { button } = renderButton();
+
+      fireEvent.pointerDown(button, touch);
+      fireEvent[type](button, touch);
+
+      expectCalls(1, 1);
+    },
+  );
+
+  it("stays held past 150 ms and across re-renders", () => {
+    vi.useFakeTimers();
+    const { button, rerender, unmount } = renderButton();
+
+    fireEvent.pointerDown(button, touch);
+    act(() => {
+      vi.advanceTimersByTime(5000);
+    });
+    const laterRelease = vi.fn();
+    rerender(
       <MobileActionButton
-        onPress={mockOnPress}
-        onRelease={mockOnRelease}
+        onPress={vi.fn()}
+        onRelease={laterRelease}
         label="Jump"
-        position="bottom-right"
       />,
     );
+    expect(mockOnRelease).not.toHaveBeenCalled();
+    expect(laterRelease).not.toHaveBeenCalled();
 
-    const button = container.querySelector(".mobile-action-button");
+    unmount();
+    expect(laterRelease).toHaveBeenCalledTimes(1);
+  });
 
-    fireEvent.touchStart(button!);
-    fireEvent.touchEnd(button!);
+  it("ignores a second finger and a secondary mouse button", () => {
+    const { button } = renderButton();
 
-    expect(mockOnRelease).toHaveBeenCalledTimes(1);
+    fireEvent.pointerDown(button, { ...touch, button: 2 });
+    fireEvent.pointerDown(button, touch);
+    fireEvent.pointerDown(button, { ...touch, pointerId: 2 });
+    fireEvent.pointerUp(button, { ...touch, pointerId: 2 });
+    expectCalls(1, 0);
+
+    fireEvent.pointerUp(button, touch);
+    expectCalls(1, 1);
+  });
+
+  it.each(["blur", "visibilitychange"])("releases on window %s", (type) => {
+    const { button } = renderButton();
+
+    fireEvent.pointerDown(button, touch);
+    act(() => {
+      fireEvent(type === "blur" ? window : document, new Event(type));
+    });
+
+    expectCalls(1, 1);
+  });
+
+  it.each(["Enter", " "])("holds while the %j key is down", (key) => {
+    const { button } = renderButton();
+    const onWindowKey = vi.fn();
+    window.addEventListener("keydown", onWindowKey);
+
+    fireEvent.keyDown(button, { key });
+    fireEvent.keyDown(button, { key, repeat: true });
+    expectCalls(1, 0);
+    fireEvent.keyUp(button, { key });
+
+    expectCalls(1, 1);
+    expect(onWindowKey).not.toHaveBeenCalled();
+    window.removeEventListener("keydown", onWindowKey);
+  });
+
+  it("releases only for the key that pressed, and on focus loss", () => {
+    const { button } = renderButton();
+    const onWindowKeyUp = vi.fn();
+    window.addEventListener("keyup", onWindowKeyUp);
+
+    fireEvent.keyUp(button, { key: " " });
+    expect(onWindowKeyUp).toHaveBeenCalledTimes(1);
+
+    fireEvent.keyDown(button, { key: "Enter" });
+    fireEvent.keyDown(button, { key: " " });
+    fireEvent.keyUp(button, { key: " " });
+    expectCalls(1, 0);
+    expect(onWindowKeyUp).toHaveBeenCalledTimes(2);
+
+    act(() => {
+      button.focus();
+      button.blur();
+    });
+    expectCalls(1, 1);
+    window.removeEventListener("keyup", onWindowKeyUp);
+  });
+
+  it("presses then releases for a click with no pointer or key", () => {
+    vi.useFakeTimers();
+    const { button } = renderButton();
+
+    fireEvent.click(button, { detail: 0 });
+    expectCalls(1, 0);
+    act(() => {
+      vi.advanceTimersByTime(150);
+    });
+
+    expectCalls(1, 1);
+  });
+
+  it("calls onDoubleTap for two quick taps", () => {
+    vi.useFakeTimers();
+    const onDoubleTap = vi.fn();
+    const { button } = renderButton({ onDoubleTap });
+    const tap = () => {
+      fireEvent.pointerDown(button, touch);
+      fireEvent.pointerUp(button, touch);
+    };
+
+    tap();
+    expect(onDoubleTap).not.toHaveBeenCalled();
+    act(() => {
+      vi.advanceTimersByTime(100);
+    });
+    tap();
+
+    expect(onDoubleTap).toHaveBeenCalledTimes(1);
+    expectCalls(2, 2);
   });
 
   it("should support bottom-right position", () => {
