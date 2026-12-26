@@ -1,25 +1,17 @@
-import express from "express";
 import { Server } from "socket.io";
-import cors from "cors";
-import rateLimit from "express-rate-limit";
 import {
   validatePosition,
   validateRotation,
   validateChatMessage,
-  validateGameMode,
 } from "./validation.js";
 import { createLogger, GAME_EVENTS } from "./logger.js";
-import {
-  parseAllowedOrigins,
-  createCorsOptions,
-  CORS_ERROR_CODE,
-} from "./cors.js";
-import { buildHealthReport, healthStatusCode } from "./health.js";
-import { authorizeTag } from "./tagAuthorization.js";
-import { resolveItHandoff } from "./itHandoff.js";
+import { parseAllowedOrigins, createCorsOptions } from "./cors.js";
+import { buildHealthReport } from "./health.js";
 import { resolvePort } from "./port.js";
 import { createWalletAuth } from "./walletAuth.js";
 import { createRateLimiter } from "./rateLimit.js";
+import { createHttpApp } from "./httpApp.js";
+import { createMatchHandlers } from "./matchHandlers.js";
 
 const PORT = resolvePort(process.env.PORT);
 const SERVER_STARTED_AT = Date.now();
@@ -68,9 +60,6 @@ const rateLimiter = createRateLimiter({
 });
 const checkRateLimit = rateLimiter.check;
 
-// Create router (Express 5 has native async support)
-const router = express.Router();
-
 /**
  * Build the current health snapshot from live server state.
  * @returns {object} Health report.
@@ -84,114 +73,11 @@ const currentHealthReport = () =>
     version: APP_VERSION,
   });
 
-// Health / observability endpoint. Reports server status, uptime, active player
-// count, and active game count. Used by the Docker HEALTHCHECK, the Render
-// healthCheckPath, and any external uptime monitor.
-router.get("/health", (req, res) => {
-  const report = currentHealthReport();
-  res.status(healthStatusCode(report)).json(report);
-});
-
-// Main route for production - simple status page
-router.get("/", async (req, res) => {
-  const report = currentHealthReport();
-  res.json({
-    service: "Multi WebSocket Server",
-    status: "running",
-    connections: report.activePlayers,
-    activePlayers: report.activePlayers,
-    activeGames: report.activeGames,
-    uptimeSeconds: report.uptimeSeconds,
-    timestamp: report.timestamp,
-  });
-});
-
-// Wallet sign-in. POST /auth/nonce hands out a one-time message to sign;
-// POST /auth/verify checks the signature and returns a session token that the
-// client passes in the Socket.io handshake (`auth.token`).
-router.post("/auth/nonce", (req, res) => {
-  const challenge = walletAuth.issueNonce();
-  if (!challenge) {
-    res.status(503).json({ error: "nonce_capacity_exceeded" });
-    return;
-  }
-  res.json(challenge);
-});
-
-router.post(
-  "/auth/verify",
-  express.json({ limit: "4kb" }),
-  async (req, res) => {
-    const result = await walletAuth.verifySignIn(req.body ?? {});
-    if (!result.ok) {
-      logger.warn("auth.sign_in_rejected", { reason: result.reason });
-      res.status(401).json({ error: result.reason });
-      return;
-    }
-    logger.info("auth.sign_in", { address: result.address });
-    res.json({ address: result.address, token: result.token });
-  },
-);
-
-// ...existing code...
-
-// Create express app and listen on specified port
-const app = express();
-
-// Shared CORS policy: the same allow-list guards the HTTP app and the Socket.io
-// handshake, so anything that can reach /health can also open a socket.
-const corsOptions = createCorsOptions(ALLOWED_ORIGINS, ({ origin }) =>
-  logger.warn(GAME_EVENTS.CORS_REJECTED, { origin, transport: "http" }),
-);
-app.use(cors(corsOptions));
-app.use(express.static("dist"));
-
-const httpLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 100,
-  standardHeaders: true,
-  legacyHeaders: false,
-});
-app.use(httpLimiter);
-
-// API routes must be mounted BEFORE the SPA fallback. `req.accepts("html")` is
-// truthy for `Accept: */*` (curl, the Docker HEALTHCHECK, and platform probes
-// all send it), so a fallback registered first would answer /health with
-// index.html and the endpoint would never run.
-app.use(router);
-
-// Serve index.html for all non-API, non-static routes (SPA support)
-app.use((req, res, next) => {
-  if (req.method !== "GET") return next();
-  // If the request accepts HTML, serve index.html
-  if (req.accepts("html")) {
-    res.sendFile("index.html", { root: "dist" });
-  } else {
-    next();
-  }
-});
-
-// Central error handler. Keeps every failure path on the structured logger
-// instead of Express's default handler, which prints an unstructured stack
-// trace to stdout and would break the "all log output is JSON" guarantee.
-// The unused `next` parameter is required: Express identifies error handlers by
-// arity, and a 3-argument function is treated as ordinary middleware.
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-app.use((err, req, res, next) => {
-  if (err?.code === CORS_ERROR_CODE) {
-    // Already logged by the CORS rejection hook; answer with a clean 403.
-    res.status(403).json({ error: "Origin not allowed" });
-    return;
-  }
-
-  logger.error("http.request_failed", {
-    method: req.method,
-    path: req.path,
-    message: err?.message,
-    code: err?.code,
-  });
-
-  res.status(err?.statusCode || 500).json({ error: "Internal server error" });
+const app = createHttpApp({
+  logger,
+  walletAuth,
+  ALLOWED_ORIGINS,
+  currentHealthReport,
 });
 
 const server = app.listen(PORT, () => {
@@ -220,23 +106,15 @@ let gameState = {
   startTime: null,
 };
 
-// Per-player scores for the active match. Reset on game start and game end.
-let scores = {};
-
-/**
- * Award a point to a player and emit a structured score-change record.
- * @param {string} playerId - Player receiving the point.
- * @param {number} delta - Points to add.
- * @param {string} reason - Why the score changed (e.g. "tag").
- */
-const awardScore = (playerId, delta, reason) => {
-  const previousScore = scores[playerId] ?? 0;
-  const newScore = previousScore + delta;
-  scores[playerId] = newScore;
-
-  logger.scoreChanged({ playerId, previousScore, newScore, reason });
-  return newScore;
-};
+const registerMatchHandlers = createMatchHandlers({
+  ioServer,
+  logger,
+  clients,
+  gameState,
+  checkRateLimit,
+  RATE_LIMITS,
+  rateLimiter,
+});
 
 // Socket app msgs
 ioServer.on("connection", (client) => {
@@ -364,211 +242,7 @@ ioServer.on("connection", (client) => {
     ioServer.sockets.emit("chat-message", filteredMessage);
   });
 
-  // Handle game start
-  client.on("game-start", (gameData) => {
-    // Rate limit game actions
-    if (checkRateLimit(client.id, "game", RATE_LIMITS.GAME_ACTION)) {
-      logger.warn(GAME_EVENTS.RATE_LIMITED, {
-        playerId: client.id,
-        action: "game-start",
-      });
-      return;
-    }
-
-    // Validate game mode
-    if (gameData && !validateGameMode(gameData.mode)) {
-      logger.warn(GAME_EVENTS.VALIDATION_FAILED, {
-        playerId: client.id,
-        field: "gameMode",
-      });
-      client.emit("game-error", { message: "Invalid game mode" });
-      return;
-    }
-
-    const playerCount = Object.keys(clients).length;
-    // Support explicit solo practice mode (allow when at least 1 player exists)
-    const isSoloRequest = gameData && gameData.mode === "solo";
-    if (
-      (isSoloRequest && playerCount >= 1) ||
-      (!isSoloRequest && playerCount >= 2)
-    ) {
-      gameState.isActive = true;
-      gameState.mode = gameData.mode;
-      gameState.startTime = Date.now();
-      scores = {};
-
-      // Clear any tag cooldown/freeze state left over from a previous round
-      // so it can't bleed into this one (mirrors TagMode.onStart).
-      Object.values(clients).forEach((tracked) => {
-        tracked.lastTagTime = undefined;
-        tracked.lastTaggedById = undefined;
-      });
-
-      // Pick random 'it' player
-      const playerIds = Object.keys(clients);
-      gameState.itPlayerId =
-        playerIds[Math.floor(Math.random() * playerIds.length)];
-
-      logger.gameStarted({
-        mode: gameState.mode,
-        itPlayerId: gameState.itPlayerId,
-        playerCount,
-        requestedBy: client.id,
-      });
-
-      // Broadcast game start to all clients
-      ioServer.sockets.emit("game-start", {
-        ...gameData,
-        itPlayerId: gameState.itPlayerId,
-        startTime: gameState.startTime,
-      });
-    } else {
-      logger.warn("game.start_rejected", {
-        playerId: client.id,
-        playerCount,
-        reason: "insufficient_players",
-      });
-      client.emit("game-error", {
-        message: "Need at least 2 players to start",
-      });
-    }
-  });
-
-  // Handle player tagging
-  client.on("player-tagged", (data) => {
-    // The actor is the sending socket, never the payload. Trusting
-    // data.taggerId would let any connected client impersonate the IT player,
-    // reassign `itPlayerId`, and award points to someone else.
-    const taggerId = client.id;
-    const taggedId = data?.taggedId;
-    const now = Date.now();
-
-    const decision = authorizeTag({
-      taggerId,
-      taggedId,
-      gameState,
-      clients,
-      now,
-    });
-    if (!decision.ok) {
-      logger.tagRejected({ taggerId, taggedId, reason: decision.reason });
-      return;
-    }
-
-    gameState.itPlayerId = taggedId;
-
-    // Record cooldown/freeze state for this pair so the next player-tagged
-    // event is evaluated against it (mirrors TagMode.applyTag).
-    if (clients[taggerId]) {
-      clients[taggerId].lastTagTime = now;
-    }
-    if (clients[taggedId]) {
-      clients[taggedId].lastTagTime = now;
-      clients[taggedId].lastTaggedById = taggerId;
-    }
-
-    awardScore(taggerId, 1, "tag");
-
-    logger.playerTagged({ taggerId, taggedId, mode: gameState.mode });
-
-    // Broadcast to all clients. `scores` is additive — existing clients ignore
-    // it. taggerId is overridden with the authenticated actor so a spoofed
-    // payload value is never relayed onward.
-    ioServer.sockets.emit("player-tagged", {
-      ...data,
-      taggerId,
-      taggedId,
-      scores,
-    });
-  });
-
-  // Handle game end
-  client.on("game-end", () => {
-    const durationMs = gameState.startTime
-      ? Date.now() - gameState.startTime
-      : null;
-
-    logger.gameEnded({
-      mode: gameState.mode,
-      durationMs,
-      playerCount: Object.keys(clients).length,
-      requestedBy: client.id,
-      finalScores: scores,
-    });
-
-    gameState.isActive = false;
-    gameState.mode = "none";
-    gameState.itPlayerId = null;
-    gameState.startTime = null;
-    scores = {};
-
-    // Clear tag cooldown/freeze state along with everything else the round
-    // reset touches (mirrors TagMode.onEnd).
-    Object.values(clients).forEach((tracked) => {
-      tracked.lastTagTime = undefined;
-      tracked.lastTaggedById = undefined;
-    });
-
-    ioServer.sockets.emit("game-end");
-  });
-
-  client.on("disconnect", () => {
-    const wasIt = gameState.itPlayerId === client.id;
-
-    // Delete their client from the object
-    delete clients[client.id];
-
-    logger.playerDisconnected({
-      playerId: client.id,
-      activePlayers: Object.keys(clients).length,
-      wasIt,
-    });
-
-    // If the disconnecting player was IT, either hand IT to a remaining
-    // player or end the round — otherwise itPlayerId keeps pointing at a
-    // client that no longer exists, and no one can ever be tagged again
-    // until the next game-start/game-end (mirrors
-    // TagMode.onPlayerRemoved's zero-players branch).
-    const handoff = resolveItHandoff({
-      disconnectingId: client.id,
-      gameState,
-      remainingClients: clients,
-    });
-
-    if (handoff.action === "end") {
-      gameState.isActive = false;
-      gameState.mode = "none";
-      gameState.itPlayerId = null;
-      gameState.startTime = null;
-      scores = {};
-
-      logger.itReassigned({
-        previousItPlayerId: client.id,
-        newItPlayerId: null,
-        reason: "disconnect_no_players_remaining",
-      });
-
-      ioServer.sockets.emit("game-end");
-    } else if (handoff.action === "reassign") {
-      gameState.itPlayerId = handoff.itPlayerId;
-
-      logger.itReassigned({
-        previousItPlayerId: client.id,
-        newItPlayerId: handoff.itPlayerId,
-        reason: "disconnect",
-      });
-
-      ioServer.sockets.emit("it-player-changed", {
-        itPlayerId: handoff.itPlayerId,
-        reason: "disconnect",
-      });
-    }
-
-    // Clean up rate limit tracking for this client
-    rateLimiter.forget(client.id);
-
-    ioServer.sockets.emit("move", clients);
-  });
+  registerMatchHandlers(client);
 });
 
 /**
