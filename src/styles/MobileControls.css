@@ -106,10 +106,17 @@ body .mobile-action-button.bottom-right {
      * utility button, and above the notices at 264px. The toast and the kill
      * feed sit either side of the aim area, just above the HUD.
      */
-    --mc-reload-bottom: max(60dvh + 6px, 100dvh - 260px);
+    --mc-reload-bottom: max(60dvh + 2px, 100dvh - 264px);
     --mc-reload-left: calc(50vw + 31px);
     --mc-reload-width: min(200px, 100vw - 212px);
     --mc-reload-tracking: 0;
+    /* One small line, without the name, between the minimap and the meter. */
+    --mc-streak-top: calc(min(40dvh - 2px, 264px) - 70px);
+    --mc-streak-left: var(--mc-reload-left);
+    --mc-streak-size: 13px;
+    --mc-streak-tracking: 1px;
+    --mc-streak-name-display: none;
+    --mc-streak-wrap: nowrap;
     --mc-toast-bottom: calc(var(--mc-row) + var(--mc-fire) + 96px);
     --mc-toast-left: auto;
     --mc-toast-right: calc(60vw + 6px);
@@ -121,7 +128,7 @@ body .mobile-action-button.bottom-right {
     --mc-feed-entry-width: 100%;
     --mc-feed-max-width: calc(40vw - 16px);
     /* Stops under the reload meter and the utility button. */
-    --mc-feed-max-height: calc(100dvh - var(--mc-feed-bottom) - 262px);
+    --mc-feed-max-height: calc(100dvh - var(--mc-feed-bottom) - 266px);
     --mc-hud-max-width: calc(100vw - 32px);
     --mc-panel-max-height: calc(100dvh - var(--mc-row) - var(--mc-fire) - 24px);
     /* Portrait: below the minimap, on the right. */
@@ -152,6 +159,12 @@ body .mobile-action-button.bottom-right {
     --mc-reload-left: 50%;
     --mc-reload-width: 200px;
     --mc-reload-tracking: 2px;
+    /* Under the utility button, above the aim area. */
+    --mc-streak-top: calc(var(--mc-util-top) + 64px);
+    --mc-streak-left: 50%;
+    --mc-streak-size: 20px;
+    --mc-streak-tracking: 3px;
+    --mc-streak-name-display: block;
     /* Left of the aim area, right of the status panel. */
     --mc-toast-bottom: 50dvh;
     --mc-toast-max-width: calc(40vw - 196px);
@@ -171,9 +184,13 @@ body .mobile-action-button.bottom-right {
   }
 }
 
-/* The compact landscape status panel is narrow, so the toast has more room. */
+/*
+ * The compact landscape status panel is narrow, so the toast has more room, and
+ * the streak text is already small there.
+ */
 @media (orientation: landscape) and (max-width: 768px) {
   body:has(.joystick-container) {
+    --mc-streak-size: initial;
     --mc-toast-max-width: calc(40vw - 96px);
   }
 }
