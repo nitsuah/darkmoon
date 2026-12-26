@@ -153,6 +153,7 @@ describe("useBotAI", () => {
       );
 
       const initialRotationY = mockMeshRef.current!.rotation.y;
+      const initialPosition = mockMeshRef.current!.position.clone();
 
       // Simulate being stuck for multiple frames
       simulateFrame(0.1); // Stuck frame 1
