@@ -20,7 +20,6 @@ describe("useBotAI", () => {
   let mockMeshRef: { current: THREE.Group };
   let mockTargetPositionRef: { current: [number, number, number] };
   let mockOnTagTarget: () => void;
-  let mockOnFireAtTarget: () => void;
   let mockOnPositionUpdate: (position: [number, number, number]) => void;
   let mockCollisionSystem: { current: CollisionSystem | null };
   let mockGameState: GameState;
@@ -33,7 +32,6 @@ describe("useBotAI", () => {
     mockMeshRef.current.position.set(0, 0, 0); // Default bot position
     mockTargetPositionRef = { current: [0, 0, 0] }; // Default target position
     mockOnTagTarget = vi.fn(() => undefined) as () => void;
-    mockOnFireAtTarget = vi.fn(() => undefined) as () => void;
     mockOnPositionUpdate = vi.fn(() => undefined) as (
       position: [number, number, number],
     ) => void;
@@ -153,7 +151,6 @@ describe("useBotAI", () => {
       );
 
       const initialRotationY = mockMeshRef.current!.rotation.y;
-      const initialPosition = mockMeshRef.current!.position.clone();
 
       // Simulate being stuck for multiple frames
       simulateFrame(0.1); // Stuck frame 1

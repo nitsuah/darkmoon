@@ -738,6 +738,4 @@ describe("useBotAI", () => {
       expect(mockOnFireAtTarget).not.toHaveBeenCalled();
     });
   });
-
-
 });
