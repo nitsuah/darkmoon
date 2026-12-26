@@ -12,8 +12,8 @@ const KillFeed: React.FC<Props> = ({ kills }) => {
     <div
       style={{
         position: "fixed",
-        bottom: "60px",
-        left: "10px",
+        bottom: "var(--mc-feed-bottom, 60px)",
+        left: "var(--mc-feed-left, 10px)",
         fontFamily: "monospace",
         fontSize: "11px",
         pointerEvents: "none",

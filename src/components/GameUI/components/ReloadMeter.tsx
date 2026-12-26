@@ -97,7 +97,7 @@ export const ReloadMeter: React.FC<ReloadMeterProps> = ({
     <div
       style={{
         position: "fixed",
-        bottom: "88px",
+        bottom: "var(--mc-reload-bottom, 88px)",
         left: "50%",
         transform: "translateX(-50%)",
         zIndex: 200,

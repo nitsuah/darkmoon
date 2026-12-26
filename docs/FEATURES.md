@@ -51,7 +51,7 @@ Status guide: `[shipped]` is live today, `[in-progress]` is partially implemente
 
 - **Virtual Joystick**: Touch-based movement control for mobile devices
 - **Two-Finger Camera**: Swipe rotation for camera control
-- **Mobile Buttons**: Touch-friendly action buttons for jump and tag
+- **Mobile Buttons**: Touch-friendly Fire, Jump and Sprint buttons, laid out with the sticks as one cluster
 - **Responsive UI**: Adapts to portrait and landscape orientations
 
 ## Graphics & Rendering

@@ -35,21 +35,27 @@ const BottomHUD: React.FC<Props> = ({
     reloadPct !== null && reloadPct !== undefined && reloadPct < 1;
   const wColor = (wId && WEAPON_COLORS[wId]) || "#33ffe6";
 
-  // On mobile, sit above the sprint button (bottom-center ~130px) and the mobile controls area
-  // Sprint button is at bottom: max(40px,...) with 80px height → clears ~120px. Add margin.
+  // With touch controls on screen, MobileControls.css places this clear of them.
   const bottomOffset = isMobile ? "160px" : "14px";
   const fontSize = isMobile ? "13px" : "11px";
   const barWidth = isMobile ? "100px" : "80px";
 
   return (
     <div
+      data-testid="bottom-hud"
       style={{
         position: "fixed",
-        bottom: bottomOffset,
+        bottom: `var(--mc-hud-bottom, ${bottomOffset})`,
         left: "50%",
         transform: "translateX(-50%)",
         display: "flex",
         alignItems: "center",
+        // Wraps where it would otherwise run under the touch controls.
+        flexWrap: "wrap",
+        justifyContent: "center",
+        width: "max-content",
+        maxWidth: "var(--mc-hud-max-width, none)",
+        boxSizing: "border-box",
         gap: "14px",
         fontFamily: "monospace",
         fontSize,

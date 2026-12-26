@@ -140,8 +140,8 @@ const SoloHUD: React.FC<SoloHUDProps> = ({
       <div
         style={{
           position: "fixed",
-          top: "180px",
-          right: "10px",
+          top: "var(--mc-notice-top, 180px)",
+          right: "var(--mc-notice-right, 10px)",
           zIndex: 2000,
           display: "flex",
           flexDirection: "column",

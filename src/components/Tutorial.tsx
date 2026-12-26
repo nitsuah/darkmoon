@@ -60,7 +60,7 @@ const Tutorial: React.FC<TutorialProps> = ({ onComplete }) => {
     {
       title: "Theme Toggle",
       content:
-        "Open the utility menu in the bottom-right corner for the light or dark theme, sound and graphics quality.",
+        "Open the utility menu (☰) for the light or dark theme, sound and graphics quality.",
     },
     {
       title: "Need Help?",

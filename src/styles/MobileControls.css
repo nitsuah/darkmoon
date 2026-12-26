@@ -1,0 +1,147 @@
+/*
+ * The touch controls are laid out as one cluster: every position and size for
+ * the two sticks and the three buttons lives here. The rest of the HUD reads the
+ * --mc-* variables below to stay out of the way.
+ *
+ * Portrait stacks the buttons above the sticks. Landscape puts them beside the
+ * sticks, so nothing climbs towards the centre of a short screen.
+ */
+:root {
+  --mc-left: max(16px, env(safe-area-inset-left, 0px));
+  --mc-right: max(16px, env(safe-area-inset-right, 0px));
+  --mc-bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  --mc-stick: 110px;
+  --mc-fire: 88px;
+  --mc-jump: 72px;
+  --mc-sprint: 64px;
+  --mc-gap: 12px;
+  /* Buttons start above the stick and its label. */
+  --mc-row: calc(var(--mc-bottom) + var(--mc-stick) + 34px);
+}
+
+body .joystick-container {
+  bottom: var(--mc-bottom);
+}
+
+body .joystick-container.left {
+  left: var(--mc-left);
+}
+
+body .joystick-container.right {
+  right: var(--mc-right);
+}
+
+body .joystick-base {
+  width: var(--mc-stick);
+  height: var(--mc-stick);
+}
+
+body .joystick-knob {
+  width: calc(var(--mc-stick) / 2);
+  height: calc(var(--mc-stick) / 2);
+}
+
+body .mobile-action-button.fire {
+  width: var(--mc-fire);
+  height: var(--mc-fire);
+  right: calc(var(--mc-right) + (var(--mc-stick) - var(--mc-fire)) / 2);
+  bottom: var(--mc-row);
+}
+
+body .mobile-action-button.jump-right {
+  width: var(--mc-jump);
+  height: var(--mc-jump);
+  right: calc(
+    var(--mc-right) + (var(--mc-stick) + var(--mc-fire)) / 2 + var(--mc-gap)
+  );
+  bottom: var(--mc-row);
+}
+
+/* "bottom-center" is Sprint's position name; it sits with the movement stick. */
+body .mobile-action-button.bottom-center {
+  width: var(--mc-sprint);
+  height: var(--mc-sprint);
+  left: calc(var(--mc-left) + (var(--mc-stick) - var(--mc-sprint)) / 2);
+  bottom: var(--mc-row);
+}
+
+body .mobile-action-button.bottom-right {
+  right: var(--mc-right);
+  bottom: var(--mc-row);
+}
+
+@media (orientation: landscape) {
+  :root {
+    --mc-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+    --mc-stick: 96px;
+    --mc-fire: 84px;
+  }
+
+  body .mobile-action-button.fire {
+    right: calc(var(--mc-right) + var(--mc-stick) + var(--mc-gap));
+    bottom: var(--mc-bottom);
+  }
+
+  body .mobile-action-button.jump-right {
+    right: calc(
+      var(--mc-right) + var(--mc-stick) + var(--mc-gap) +
+        (var(--mc-fire) - var(--mc-jump)) / 2
+    );
+    bottom: calc(var(--mc-bottom) + var(--mc-fire) + var(--mc-gap));
+  }
+
+  body .mobile-action-button.bottom-center {
+    left: calc(var(--mc-left) + var(--mc-stick) + var(--mc-gap));
+    bottom: calc(var(--mc-bottom) + 8px);
+  }
+}
+
+/* Move the HUD and the utility menu clear of the cluster. */
+@media (hover: none), (pointer: coarse), (max-width: 768px) {
+  body:has(.joystick-container) {
+    --mc-hud-bottom: calc(var(--mc-row) + var(--mc-fire) + 10px);
+    --mc-reload-bottom: calc(var(--mc-row) + var(--mc-fire) + 88px);
+    --mc-toast-bottom: calc(var(--mc-row) + var(--mc-fire) + 90px);
+    /* Between the status panel and the crosshair. */
+    --mc-feed-bottom: calc(50dvh + 30px);
+    --mc-hud-max-width: calc(100vw - 32px);
+    --mc-panel-max-height: calc(100dvh - var(--mc-row) - var(--mc-fire) - 24px);
+    /* Portrait: below the minimap, on the right. */
+    --mc-util-top: max(200px, env(safe-area-inset-top, 0px));
+    --mc-util-right: var(--mc-right);
+    --mc-util-bottom: auto;
+    --mc-util-menu-top: 60px;
+    --mc-util-menu-bottom: auto;
+    --mc-notice-top: 264px;
+  }
+}
+
+@media (orientation: landscape) and (hover: none),
+  (orientation: landscape) and (pointer: coarse),
+  (orientation: landscape) and (max-width: 768px) {
+  body:has(.joystick-container) {
+    --mc-hud-bottom: var(--mc-bottom);
+    /* The width left between the two sides of the cluster. */
+    --mc-hud-max-width: calc(
+      100vw - 2 *
+        (
+          var(--mc-right) + var(--mc-stick) + var(--mc-gap) + var(--mc-fire) +
+            8px
+        )
+    );
+    --mc-reload-bottom: calc(var(--mc-bottom) + 72px);
+    --mc-toast-bottom: calc(var(--mc-bottom) + 120px);
+    /* Right of the status panel, which fills the left column. */
+    --mc-feed-left: 190px;
+    --mc-feed-bottom: calc(var(--mc-bottom) + var(--mc-stick) + 34px);
+    --mc-panel-max-height: calc(
+      100dvh - var(--mc-bottom) - var(--mc-stick) - 25px - 16px
+    );
+    /* Landscape: top centre, between the status panel and the minimap. */
+    --mc-util-top: max(8px, env(safe-area-inset-top, 0px));
+    --mc-util-right: calc(50% - 26px);
+    /* Messages go under the utility menu, clear of the buttons. */
+    --mc-notice-top: 76px;
+    --mc-notice-right: calc(50% - 150px);
+  }
+}

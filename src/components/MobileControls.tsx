@@ -1,6 +1,8 @@
 import * as React from "react";
 import { MobileJoystick } from "./MobileJoystick";
 import { MobileActionButton } from "./21st.dev/MobileActionButton";
+// After the two components, so these rules win over theirs.
+import "../styles/MobileControls.css";
 
 interface MobileControlsProps {
   onJoystickMove: (x: number, y: number) => void;
@@ -33,7 +35,7 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
       {/* Right stick — camera aim (bottom-right corner) */}
       <MobileJoystick side="right" label="Aim" onMove={onCameraMove} />
 
-      {/* Fire button — large red button to the left of the right joystick */}
+      {/* Fire button — large red button by the right joystick */}
       <MobileActionButton
         position="fire"
         label="Fire"
@@ -42,7 +44,7 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
         onRelease={onShootRelease}
       />
 
-      {/* Jump button — above the fire button */}
+      {/* Jump button — next to the fire button */}
       <MobileActionButton
         position="jump-right"
         label="Jump"
@@ -52,7 +54,7 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
         onDoubleTap={onJumpDoubleTap}
       />
 
-      {/* Sprint button — bottom center */}
+      {/* Sprint button — with the movement stick */}
       <MobileActionButton
         position="bottom-center"
         label="Sprint"

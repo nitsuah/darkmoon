@@ -54,11 +54,15 @@ const GameLobbyPanel: React.FC<Props> = ({
 
   return (
     <div
+      data-testid="mode-menu"
       style={{
         position: "fixed",
         top: isMinimal ? "8px" : "10px",
         left: isMinimal ? "8px" : "10px",
         width: panelWidth,
+        // Scrolls instead of running under the touch controls.
+        maxHeight: "var(--mc-panel-max-height, none)",
+        overflowY: "auto",
         padding: isMinimal ? "3px 5px" : "8px 10px",
         backgroundColor: "rgba(0,0,0,0.88)",
         border: "1px solid rgba(255,255,255,0.22)",
