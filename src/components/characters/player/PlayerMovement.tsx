@@ -2,6 +2,7 @@ import * as React from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { SHIFT, SPACE, W, A, S, D, Q, E } from "../../utils";
+import { applyRcsThrust } from "./rcsThrust";
 import {
   usePlayerPhysics,
   PHYSICS_CONSTANTS,
@@ -391,46 +392,16 @@ export const PlayerMovement = React.memo(
         keysPressedRef.current[SHIFT] &&
         !jetpackActiveRef.current
       ) {
-        if (!isUsingRCSRef.current) {
-          isUsingRCSRef.current = true;
-          rcsTimeRemainingRef.current = PHYSICS_CONSTANTS.RCS_MAX_DURATION;
-        }
-
-        if (rcsTimeRemainingRef.current > 0) {
-          rcsTimeRemainingRef.current -= delta;
-
-          const rcsDirection = new THREE.Vector3();
-          if (keysPressedRef.current[W]) rcsDirection.z -= 1;
-          if (keysPressedRef.current[S]) rcsDirection.z += 1;
-          if (keysPressedRef.current[A]) rcsDirection.x -= 1;
-          if (keysPressedRef.current[D]) rcsDirection.x += 1;
-          if (keysPressedRef.current[Q]) rcsDirection.y += 1;
-          if (keysPressedRef.current[E]) rcsDirection.y -= 1;
-
-          if (rcsDirection.length() > 0) {
-            rcsDirection.normalize();
-            rcsDirection.applyAxisAngle(
-              new THREE.Vector3(0, 1, 0),
-              -cameraHorizontal,
-            );
-            horizontalMomentumRef.current.add(
-              rcsDirection.multiplyScalar(
-                PHYSICS_CONSTANTS.RCS_THRUST * delta * 10,
-              ),
-            );
-          }
-
-          // RCS sound
-          if (now - (lastRCSSoundTimeRef.current || 0) > 200) {
-            try {
-              const soundMgr = getSoundManager();
-              if (soundMgr) soundMgr.playRCSSound();
-              lastRCSSoundTimeRef.current = now;
-            } catch {
-              /* Sound manager not ready */
-            }
-          }
-        }
+        applyRcsThrust({
+          keys: keysPressedRef.current,
+          delta,
+          now,
+          cameraHorizontal,
+          isUsingRCSRef,
+          rcsTimeRemainingRef,
+          horizontalMomentumRef,
+          lastRCSSoundTimeRef,
+        });
       } else if (isOnGround) {
         // Reset RCS when landing
         isUsingRCSRef.current = false;
