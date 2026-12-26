@@ -173,7 +173,8 @@ test("WASD movement changes position, stops after release, and normalizes diagon
     oppositeCosineMaximum: -0.9,
     perpendicularAbsoluteCosineMaximum: 0.3,
     maximumResidualAfterRelease: 0.05,
-    maximumDiagonalToCardinalRatio: 1.05,
+    // Windows count as steady within 10%, so allow for that; un-normalized diagonals are 1.41x
+    maximumDiagonalToCardinalRatio: 1.15,
   };
 
   try {

@@ -91,7 +91,7 @@ export const createTagLogger = (namespace: string) => {
   return (...args: unknown[]) => {
     if (isDev) {
       const timestamp = new Date().toISOString().split("T")[1].slice(0, -1);
-      console.log(`[TAG ${timestamp}]`, `[${namespace}]`, ...args);
+      console.log("[TAG %s] [%s]", timestamp, namespace, ...args);
     }
   };
 };
@@ -106,7 +106,7 @@ export const createGalleryLogger = (namespace: string) => {
   return (...args: unknown[]) => {
     if (isDev) {
       const timestamp = new Date().toISOString().split("T")[1].slice(0, -1);
-      console.log(`[GALLERY ${timestamp}]`, `[${namespace}]`, ...args);
+      console.log("[GALLERY %s] [%s]", timestamp, namespace, ...args);
     }
   };
 };

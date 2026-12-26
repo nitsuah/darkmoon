@@ -299,12 +299,12 @@ describe("useGalleryBot", () => {
     await combo(10); // no shot yet → ignored
     await advance(renderer);
     await combo(20);
-    expect(log.mock.calls.some((c) => String(c[2]).includes("HIT"))).toBe(true);
+    expect(log.mock.calls.some((c) => String(c[3]).includes("HIT"))).toBe(true);
 
     clock.tick(150);
     await advance(renderer);
     await combo(0);
-    expect(log.mock.calls.some((c) => String(c[2]).includes("MISS"))).toBe(
+    expect(log.mock.calls.some((c) => String(c[3]).includes("MISS"))).toBe(
       true,
     );
 

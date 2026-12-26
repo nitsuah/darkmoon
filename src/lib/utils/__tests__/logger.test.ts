@@ -49,7 +49,7 @@ describe("logger", () => {
     devTag("hello");
     expect(logSpy).toHaveBeenCalled();
 
-    const nsArg = logSpy.mock.calls[0]?.[1];
-    expect(String(nsArg)).toBe("[TagNS]");
+    const nsArg = logSpy.mock.calls[0]?.[2];
+    expect(String(nsArg)).toBe("TagNS");
   });
 });
