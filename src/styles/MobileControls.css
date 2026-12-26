@@ -100,10 +100,28 @@ body .mobile-action-button.bottom-right {
 @media (hover: none), (pointer: coarse), (max-width: 768px) {
   body:has(.joystick-container) {
     --mc-hud-bottom: calc(var(--mc-row) + var(--mc-fire) + 10px);
-    --mc-reload-bottom: calc(var(--mc-row) + var(--mc-fire) + 88px);
-    --mc-toast-bottom: calc(var(--mc-row) + var(--mc-fire) + 90px);
-    /* Between the status panel and the crosshair. */
-    --mc-feed-bottom: calc(50dvh + 30px);
+    /*
+     * The HUD fills the space under the crosshair on a short portrait screen, so
+     * the reload meter goes above the aim area, between the status panel and the
+     * utility button, and above the notices at 264px. The toast and the kill
+     * feed sit either side of the aim area, just above the HUD.
+     */
+    --mc-reload-bottom: max(60dvh + 6px, 100dvh - 260px);
+    --mc-reload-left: calc(50vw + 31px);
+    --mc-reload-width: min(200px, 100vw - 212px);
+    --mc-reload-tracking: 0;
+    --mc-toast-bottom: calc(var(--mc-row) + var(--mc-fire) + 96px);
+    --mc-toast-left: auto;
+    --mc-toast-right: calc(60vw + 6px);
+    --mc-toast-shift: none;
+    --mc-toast-max-width: calc(40vw - 16px);
+    --mc-feed-bottom: var(--mc-toast-bottom);
+    --mc-feed-left: calc(60vw + 6px);
+    --mc-feed-display: flex;
+    --mc-feed-entry-width: 100%;
+    --mc-feed-max-width: calc(40vw - 16px);
+    /* Stops under the reload meter and the utility button. */
+    --mc-feed-max-height: calc(100dvh - var(--mc-feed-bottom) - 262px);
     --mc-hud-max-width: calc(100vw - 32px);
     --mc-panel-max-height: calc(100dvh - var(--mc-row) - var(--mc-fire) - 24px);
     /* Portrait: below the minimap, on the right. */
@@ -129,11 +147,18 @@ body .mobile-action-button.bottom-right {
             8px
         )
     );
+    /* Under the crosshair there is room for the meter between the two sides. */
     --mc-reload-bottom: calc(var(--mc-bottom) + 72px);
-    --mc-toast-bottom: calc(var(--mc-bottom) + 120px);
-    /* Right of the status panel, which fills the left column. */
-    --mc-feed-left: 190px;
-    --mc-feed-bottom: calc(var(--mc-bottom) + var(--mc-stick) + 34px);
+    --mc-reload-left: 50%;
+    --mc-reload-width: 200px;
+    --mc-reload-tracking: 2px;
+    /* Left of the aim area, right of the status panel. */
+    --mc-toast-bottom: 50dvh;
+    --mc-toast-max-width: calc(40vw - 196px);
+    /* Right of the aim area, above Jump and left of the minimap. */
+    --mc-feed-bottom: 50dvh;
+    --mc-feed-max-width: calc(40vw - 206px);
+    --mc-feed-max-height: calc(50dvh - 10px);
     --mc-panel-max-height: calc(
       100dvh - var(--mc-bottom) - var(--mc-stick) - 25px - 16px
     );
@@ -143,5 +168,12 @@ body .mobile-action-button.bottom-right {
     /* Messages go under the utility menu, clear of the buttons. */
     --mc-notice-top: 76px;
     --mc-notice-right: calc(50% - 150px);
+  }
+}
+
+/* The compact landscape status panel is narrow, so the toast has more room. */
+@media (orientation: landscape) and (max-width: 768px) {
+  body:has(.joystick-container) {
+    --mc-toast-max-width: calc(40vw - 96px);
   }
 }

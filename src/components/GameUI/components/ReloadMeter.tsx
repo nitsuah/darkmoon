@@ -95,10 +95,11 @@ export const ReloadMeter: React.FC<ReloadMeterProps> = ({
 
   return (
     <div
+      data-testid="reload-meter"
       style={{
         position: "fixed",
         bottom: "var(--mc-reload-bottom, 88px)",
-        left: "50%",
+        left: "var(--mc-reload-left, 50%)",
         transform: "translateX(-50%)",
         zIndex: 200,
         display: "flex",
@@ -113,7 +114,7 @@ export const ReloadMeter: React.FC<ReloadMeterProps> = ({
         style={{
           color: labelColor,
           fontSize: "11px",
-          letterSpacing: "2px",
+          letterSpacing: "var(--mc-reload-tracking, 2px)",
           fontFamily: "monospace",
           textTransform: "uppercase",
           transition: "color 0.1s",
@@ -125,7 +126,7 @@ export const ReloadMeter: React.FC<ReloadMeterProps> = ({
       {/* Needle bar */}
       <div
         style={{
-          width: "200px",
+          width: "var(--mc-reload-width, 200px)",
           height: "20px",
           background: "#0d0d0d",
           borderRadius: "3px",
@@ -170,7 +171,7 @@ export const ReloadMeter: React.FC<ReloadMeterProps> = ({
       {/* Reload progress bar below */}
       <div
         style={{
-          width: "200px",
+          width: "var(--mc-reload-width, 200px)",
           height: "3px",
           background: "#1a1a1a",
           borderRadius: "2px",

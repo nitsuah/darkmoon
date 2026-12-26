@@ -8,11 +8,16 @@ const PickupToast: React.FC<Props> = ({ toast }) => {
   if (!toast) return null;
   return (
     <div
+      data-testid="pickup-toast"
       style={{
         position: "fixed",
         bottom: "var(--mc-toast-bottom, 90px)",
-        left: "50%",
-        transform: "translateX(-50%)",
+        // Beside the aim area when the touch controls are on screen.
+        left: "var(--mc-toast-left, 50%)",
+        right: "var(--mc-toast-right, auto)",
+        transform: "var(--mc-toast-shift, translateX(-50%))",
+        maxWidth: "var(--mc-toast-max-width, none)",
+        boxSizing: "border-box",
         pointerEvents: "none",
         zIndex: 1002,
         textAlign: "center",

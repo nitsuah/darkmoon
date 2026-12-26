@@ -10,6 +10,7 @@ const KillFeed: React.FC<Props> = ({ kills }) => {
   if (kills.length === 0) return null;
   return (
     <div
+      data-testid="kill-feed"
       style={{
         position: "fixed",
         bottom: "var(--mc-feed-bottom, 60px)",
@@ -18,9 +19,18 @@ const KillFeed: React.FC<Props> = ({ kills }) => {
         fontSize: "11px",
         pointerEvents: "none",
         zIndex: 999,
+        // Touch layouts limit the box. Newest first from the bottom; an entry
+        // that does not fit whole wraps into a second column, which is hidden.
+        display: "var(--mc-feed-display, block)",
+        flexDirection: "column-reverse",
+        flexWrap: "wrap",
+        alignContent: "flex-start",
+        overflow: "hidden",
+        width: "var(--mc-feed-max-width, auto)",
+        maxHeight: "var(--mc-feed-max-height, none)",
       }}
     >
-      {kills.map((k) => (
+      {kills.map((k, i) => (
         <div
           key={`${k.killerId}-${k.targetId}-${k.timestamp}`}
           style={{
@@ -29,6 +39,10 @@ const KillFeed: React.FC<Props> = ({ kills }) => {
             borderRadius: "3px",
             padding: "2px 6px",
             marginBottom: "2px",
+            flexShrink: 0,
+            order: -i, // newest is placed first
+            width: "var(--mc-feed-entry-width, auto)",
+            boxSizing: "border-box",
             color: "#ffdd88",
           }}
         >
