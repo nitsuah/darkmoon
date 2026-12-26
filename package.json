@@ -42,7 +42,8 @@
     "ws@8": "8.23.1",
     "@reown/appkit": {
       "semver": "^7.8.6"
-    }
+    },
+    "es-toolkit": "^1.54.0"
   },
   "dependencies": {
     "@splinetool/react-spline": "^4.2.0",
