@@ -19,6 +19,7 @@ import { authorizeTag } from "./tagAuthorization.js";
 import { resolveItHandoff } from "./itHandoff.js";
 import { resolvePort } from "./port.js";
 import { createWalletAuth } from "./walletAuth.js";
+import { createRateLimiter } from "./rateLimit.js";
 
 const PORT = resolvePort(process.env.PORT);
 const SERVER_STARTED_AT = Date.now();
@@ -61,66 +62,11 @@ const RATE_LIMITS = {
   GAME_ACTION: 5, // Max 5 game actions per default window (typically 1s)
 };
 
-// Track rate limits per client
-const rateLimitTrackers = new Map();
-
-/**
- * Clean up old rate limit entries to prevent memory leaks
- * Runs every 5 minutes
- */
-const rateLimitCleanupTimer = setInterval(() => {
-  const now = Date.now();
-  const keysToDelete = [];
-
-  for (const [key, tracker] of rateLimitTrackers.entries()) {
-    // Delete entries that are 5 minutes past their reset time
-    if (now > tracker.resetTime + 300000) {
-      keysToDelete.push(key);
-    }
-  }
-
-  keysToDelete.forEach((key) => rateLimitTrackers.delete(key));
-
-  if (keysToDelete.length > 0) {
-    logger.debug("ratelimit.cleanup", { removedEntries: keysToDelete.length });
-  }
-}, 300000); // Run every 5 minutes
-
-/**
- * Check if client exceeds rate limit for a given action within a time window.
- *
- * @param {string} clientId - Unique identifier for the client (e.g., socket ID).
- * @param {string} action - The action to rate limit (e.g., "MOVE", "CHAT").
- * @param {number} limit - Maximum number of allowed actions within the window.
- * @param {number} [windowMs=1000] - Time window in milliseconds for the rate limit.
- * @returns {boolean} Returns true if the client has exceeded the limit (should block action), false otherwise.
- *
- * Notes:
- * - The function stores a simple per-client+action counter and a reset time.
- * - When the window expires the counter is reset.
- * - Stale entries are cleaned up every 5 minutes by a background interval.
- */
-const checkRateLimit = (clientId, action, limit, windowMs = 1000) => {
-  const now = Date.now();
-  const key = `${clientId}:${action}`;
-
-  if (!rateLimitTrackers.has(key)) {
-    rateLimitTrackers.set(key, { count: 1, resetTime: now + windowMs });
-    return false; // Not exceeded
-  }
-
-  const tracker = rateLimitTrackers.get(key);
-
-  if (now > tracker.resetTime) {
-    // Reset window
-    tracker.count = 1;
-    tracker.resetTime = now + windowMs;
-    return false;
-  }
-
-  tracker.count++;
-  return tracker.count > limit; // true if exceeded
-};
+const rateLimiter = createRateLimiter({
+  onCleanup: (removedEntries) =>
+    logger.debug("ratelimit.cleanup", { removedEntries }),
+});
+const checkRateLimit = rateLimiter.check;
 
 // Create router (Express 5 has native async support)
 const router = express.Router();
@@ -619,13 +565,7 @@ ioServer.on("connection", (client) => {
     }
 
     // Clean up rate limit tracking for this client
-    const keysToDelete = [];
-    for (const key of rateLimitTrackers.keys()) {
-      if (key.startsWith(`${client.id}:`)) {
-        keysToDelete.push(key);
-      }
-    }
-    keysToDelete.forEach((key) => rateLimitTrackers.delete(key));
+    rateLimiter.forget(client.id);
 
     ioServer.sockets.emit("move", clients);
   });
@@ -645,7 +585,7 @@ const shutdown = (signal) => {
     uptimeSeconds: Math.floor((Date.now() - SERVER_STARTED_AT) / 1000),
   });
 
-  clearInterval(rateLimitCleanupTimer);
+  rateLimiter.stop();
 
   ioServer.close(() => {
     server.close(() => {
