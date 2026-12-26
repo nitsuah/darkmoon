@@ -36,10 +36,14 @@ const StreakAnnouncement: React.FC<Props> = ({
 
   return (
     <div
+      data-testid="streak-announcement"
       style={{
         position: "fixed",
-        top: "30%",
-        left: "50%",
+        // Touch layouts move it clear of the reload meter and the aim area.
+        top: "var(--mc-streak-top, 30%)",
+        left: "var(--mc-streak-left, 50%)",
+        whiteSpace: "var(--mc-streak-wrap, normal)",
+        maxWidth: "var(--mc-streak-max-width, none)",
         transform: "translateX(-50%)",
         pointerEvents: "none",
         zIndex: 995,
@@ -49,17 +53,18 @@ const StreakAnnouncement: React.FC<Props> = ({
       <div
         style={{
           fontFamily: "monospace",
-          fontSize: isMinimal ? "14px" : "26px",
+          fontSize: `var(--mc-streak-size, ${isMinimal ? "14px" : "26px"})`,
           fontWeight: "bold",
           color,
           textShadow: shadow,
-          letterSpacing: "3px",
+          letterSpacing: "var(--mc-streak-tracking, 3px)",
         }}
       >
         {label}
       </div>
       <div
         style={{
+          display: "var(--mc-streak-name-display, block)",
           fontFamily: "monospace",
           fontSize: isMinimal ? "10px" : "14px",
           color: "#ffeeaa",

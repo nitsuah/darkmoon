@@ -1,4 +1,11 @@
 import { test, expect, type Page } from "@playwright/test";
+import type { DarkmoonTestProbe } from "../src/lib/testProbe";
+
+declare global {
+  interface Window {
+    __darkmoonTest?: DarkmoonTestProbe;
+  }
+}
 
 // Geometry of the touch controls at the sizes in #645, in the mode menu and in a
 // match (where the HUD is up). Screenshots are written to the test output.
@@ -71,6 +78,214 @@ const HUD: [string, string][] = [
   ["message", ".notification"],
 ];
 
+// Passing HUD: shown only for a moment, or after something happens.
+const PASSING: [string, string][] = [
+  ["kill streak", '[data-testid="streak-announcement"]'],
+  ["reload meter", '[data-testid="reload-meter"]'],
+  ["kill feed", '[data-testid="kill-feed"]'],
+  ["pickup toast", '[data-testid="pickup-toast"]'],
+];
+
+/** The middle of the screen, where the player aims. */
+const aimArea = (width: number, height: number): Box => ({
+  name: "aim area",
+  left: width * 0.4,
+  right: width * 0.6,
+  top: height * 0.4,
+  bottom: height * 0.6,
+});
+
+const namesOf = (targets: [string, string][]) => targets.map(([name]) => name);
+
+/**
+ * Start deathmatch unless it is running. The dev server can reload the page
+ * once, which drops the player back to the menu.
+ */
+async function startMatch(page: Page) {
+  const status = page.getByTestId("status-panel");
+  await expect(async () => {
+    if (!(await status.isVisible())) {
+      // The compact landscape menu shows icons only.
+      await page
+        .getByTestId("mode-menu")
+        .getByRole("button", { name: /💀|🔫/ })
+        .click({ timeout: 10_000 });
+    }
+    await expect(status).toBeVisible({ timeout: 10_000 });
+  }).toPass({ timeout: 45_000 });
+}
+
+/**
+ * Kill bots through the dev-only probe (as kill-score.spec.ts does) until the
+ * streak announcement shows, so it and the kill feed come up as they do in play.
+ */
+async function killBots(page: Page) {
+  // Shots do nothing while the round's spawn protection lasts.
+  await expect(page.getByText("PROTECTED")).toBeHidden({ timeout: 30_000 });
+  await page.evaluate(() => {
+    const probe = window.__darkmoonTest!;
+    probe.freezeBots(true);
+    // Picking up the SMG equips and fills it, also on a second attempt in the
+    // same match (setting the loadout does not refill).
+    probe.disablePickups(false);
+    window.dispatchEvent(
+      new CustomEvent("weapon-pickup", { detail: { weaponId: "smg" } }),
+    );
+    probe.disablePickups(true);
+  });
+  await expect
+    .poll(
+      () => page.evaluate(() => window.__darkmoonTest!.getSnapshot().ammo),
+      { timeout: 30_000 },
+    )
+    .toBeGreaterThan(20);
+
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        const probe = window.__darkmoonTest!;
+        const at = probe.getSnapshot().position!;
+        const ids = probe.getSnapshot().targets.map((t) => t.id);
+        const startedAt = performance.now();
+        let score = probe.getSnapshot().score ?? 0;
+        let index = 0;
+        let placed = "";
+        const tick = () => {
+          const snap = probe.getSnapshot();
+          const id = ids[index % ids.length];
+          if (
+            document.querySelector('[data-testid="streak-announcement"]') ||
+            (snap.ammo ?? 0) <= 1 ||
+            performance.now() - startedAt > 45_000
+          ) {
+            probe.clearAim();
+            resolve();
+            return;
+          }
+          if ((snap.score ?? 0) > score) {
+            // Out of the way of the next shot.
+            probe.placeTarget(id, { x: at.x + 30, y: at.y, z: at.z + 30 });
+            score = snap.score ?? 0;
+            index += 1;
+          } else {
+            if (placed !== id) {
+              // Close enough that touch aim assist (20 degree cone, aimed a
+              // unit above the bot) stays out of the way of the probe's aim.
+              probe.placeTarget(id, { x: at.x, y: at.y, z: at.z - 1.5 });
+              probe.aimAt(id);
+              placed = id;
+            }
+            probe.fire();
+          }
+          setTimeout(tick, 150);
+        };
+        tick();
+      }),
+  );
+}
+
+/**
+ * Bring up the kill streak, the kill feed, a pickup toast and (where the game
+ * shows it) the reload meter, then check them against everything that stays on
+ * screen.
+ */
+async function checkPassingHud(
+  page: Page,
+  width: number,
+  height: number,
+  screenshot: string,
+) {
+  // The compact landscape HUD has no kill feed or reload meter.
+  const compact = width <= 768 && width > height;
+  const expected = compact ? ["kill streak", "pickup toast"] : namesOf(PASSING);
+
+  let passing: Box[] = [];
+  let fixed: Box[] = [];
+  const feedProblems: string[] = [];
+
+  // Retried only until everything is on screen at once and measured: these
+  // elements are short-lived, and a reload can drop the match.
+  await expect(async () => {
+    await startMatch(page);
+    await killBots(page);
+
+    if (!compact) {
+      await page.keyboard.down("r");
+      try {
+        await expect(page.getByTestId("reload-meter")).toBeVisible({
+          timeout: 5_000,
+        });
+      } finally {
+        await page.keyboard.up("r");
+      }
+    }
+    // The event WeaponPickups sends; the longest weapon name.
+    await page.evaluate(() =>
+      window.dispatchEvent(
+        new CustomEvent("weapon-pickup", { detail: { weaponId: "rocket" } }),
+      ),
+    );
+    await expect(page.getByTestId("pickup-toast")).toBeVisible({
+      timeout: 2_000,
+    });
+
+    // One measurement, so a reload cannot split it.
+    const all = await boxes(page, [
+      ...PASSING,
+      ...CONTROLS,
+      ...HUD.slice(0, 4),
+    ]);
+    await page.screenshot({ path: screenshot });
+    passing = all.filter((b) => namesOf(PASSING).includes(b.name));
+    fixed = all.filter((b) => !namesOf(PASSING).includes(b.name));
+    expect(all.map((b) => b.name)).toEqual(
+      expect.arrayContaining([...expected, ...namesOf(CONTROLS)]),
+    );
+
+    // A limited feed shows whole entries only, the newest among them.
+    feedProblems.length = 0;
+    if (!compact) {
+      const cut = await page.getByTestId("kill-feed").evaluate((feed) => {
+        const box = feed.getBoundingClientRect();
+        const entries = [...feed.children].map((entry) => {
+          const r = entry.getBoundingClientRect();
+          const shown = r.left < box.right - 1;
+          const whole = r.top >= box.top - 1 && r.bottom <= box.bottom + 1;
+          return { shown, whole };
+        });
+        return {
+          partial: entries.filter((e) => e.shown && !e.whole).length,
+          newest: !!entries.at(-1)?.shown && !!entries.at(-1)?.whole,
+        };
+      });
+      if (cut.partial) feedProblems.push("kill feed shows a cut entry");
+      if (!cut.newest) feedProblems.push("kill feed hides the newest entry");
+    }
+  }).toPass({ timeout: 120_000 });
+
+  expect(passing.map((b) => b.name)).toEqual(expected);
+  console.log(
+    `${width}x${height} ${JSON.stringify(
+      passing.map((b) => [
+        b.name,
+        ...[b.left, b.top, b.right, b.bottom].map(Math.round),
+      ]),
+    )}`,
+  );
+
+  const problems = [...feedProblems];
+  passing.forEach((a, i) => {
+    if (a.left < 0 || a.top < 0 || a.right > width || a.bottom > height) {
+      problems.push(`${a.name} leaves the screen`);
+    }
+    const others = [...passing.slice(i + 1), ...fixed, aimArea(width, height)];
+    for (const b of others) {
+      if (overlap(a, b)) problems.push(`${a.name} overlaps ${b.name}`);
+    }
+  });
+  expect.soft(problems, JSON.stringify({ passing, fixed })).toEqual([]);
+}
+
 const overlap = (a: Box, b: Box) =>
   a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 
@@ -79,21 +294,31 @@ async function checkLayout(
   width: number,
   height: number,
   insets: Insets,
+  required: string,
+  prepare?: () => Promise<void>,
 ) {
-  const controls = await boxes(page, CONTROLS);
-  expect(controls.map((c) => c.name)).toEqual(CONTROLS.map(([name]) => name));
-  const hud = await boxes(page, HUD);
-  expect(hud.length).toBeGreaterThan(0);
+  // Wait for all six controls (and the named HUD panel) to be there and to
+  // stop moving. Only this is retried, not the checks below: the dev server's
+  // one-time reload can blank the page under the test.
+  let measured: Box[] = [];
+  let previous = "";
+  await expect(async () => {
+    await prepare?.();
+    measured = await boxes(page, [...CONTROLS, ...HUD]);
+    const sample = JSON.stringify(measured);
+    const settled = sample === previous;
+    previous = sample;
+    expect(measured.map((b) => b.name)).toEqual(
+      expect.arrayContaining([...namesOf(CONTROLS), required]),
+    );
+    expect(settled, "layout settled").toBe(true);
+  }).toPass({ intervals: [500], timeout: 45_000 });
+
+  const controls = measured.filter((b) => namesOf(CONTROLS).includes(b.name));
+  const hud = measured.filter((b) => !namesOf(CONTROLS).includes(b.name));
 
   const problems: string[] = [];
-  // The middle of the screen, where the player aims.
-  const aim: Box = {
-    name: "aim area",
-    left: width * 0.4,
-    right: width * 0.6,
-    top: height * 0.4,
-    bottom: height * 0.6,
-  };
+  const aim = aimArea(width, height);
   controls.forEach((a, i) => {
     if (
       a.left < insets.left ||
@@ -124,7 +349,7 @@ for (const [width, height, insets] of VIEWPORTS) {
     });
 
     test("controls stay on screen and apart", async ({ page }, testInfo) => {
-      test.setTimeout(120_000);
+      test.setTimeout(180_000);
       await page.addInitScript(() =>
         window.localStorage.setItem("darkmoon-tutorial-complete", "true"),
       );
@@ -138,7 +363,7 @@ for (const [width, height, insets] of VIEWPORTS) {
       await expect(page.locator("#mobile-action-button-Sprint")).toBeVisible({
         timeout: 30_000,
       });
-      await checkLayout(page, width, height, insets);
+      await checkLayout(page, width, height, insets, "mode menu");
       await page.screenshot({ path: testInfo.outputPath("menu.png") });
 
       // The menu scrolls where it is too tall; its last entry is still usable.
@@ -146,11 +371,17 @@ for (const [width, height, insets] of VIEWPORTS) {
         .getByRole("button", { name: /🏠/ })
         .click({ trial: true, timeout: 10_000 });
 
-      // Deathmatch; the compact landscape menu shows icons only.
-      await menu.getByRole("button", { name: /💀|🔫/ }).click();
-      await expect(page.getByTestId("status-panel")).toBeVisible();
-      await checkLayout(page, width, height, insets);
+      await checkLayout(page, width, height, insets, "status panel", () =>
+        startMatch(page),
+      );
       await page.screenshot({ path: testInfo.outputPath("match.png") });
+
+      await checkPassingHud(
+        page,
+        width,
+        height,
+        testInfo.outputPath("passing.png"),
+      );
     });
   });
 }
