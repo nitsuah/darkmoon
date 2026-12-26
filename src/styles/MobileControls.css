@@ -198,3 +198,16 @@ body .mobile-action-button.bottom-right {
     --mc-toast-max-width: calc(40vw - 96px);
   }
 }
+
+/*
+ * Under 650px tall there is no full slot for a feed entry above the usual line.
+ * Show just the newest one, a little lower, rather than clipping it away.
+ */
+@media (orientation: portrait) and (max-height: 649px) and (hover: none),
+  (orientation: portrait) and (max-height: 649px) and (pointer: coarse),
+  (orientation: portrait) and (max-height: 649px) and (max-width: 768px) {
+  body:has(.joystick-container) {
+    --mc-feed-bottom: calc(var(--mc-row) + var(--mc-fire) + 60px);
+    --mc-feed-max-height: 40px;
+  }
+}
