@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import Footer from "../components/Footer";
 import ErrorBoundary from "../components/ErrorBoundary";
 import UtilityMenu from "../components/UtilityMenu";
+import { Card } from "@/components/21st.dev/Card";
+import { Button } from "@/components/21st.dev/Button";
 import "../styles/App.css";
 import "../styles/Home.css";
 
