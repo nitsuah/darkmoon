@@ -163,6 +163,9 @@ body .mobile-action-button.bottom-right {
     --mc-streak-top: calc(var(--mc-util-top) + 64px);
     --mc-streak-left: 50%;
     --mc-streak-size: 20px;
+    /* Wraps instead of reaching the kill feed, whatever the monospace font. */
+    --mc-streak-max-width: 20vw;
+    --mc-streak-wrap: normal;
     --mc-streak-tracking: 3px;
     --mc-streak-name-display: block;
     /* Left of the aim area, right of the status panel. */
@@ -191,6 +194,7 @@ body .mobile-action-button.bottom-right {
 @media (orientation: landscape) and (max-width: 768px) {
   body:has(.joystick-container) {
     --mc-streak-size: initial;
+    --mc-streak-max-width: none;
     --mc-toast-max-width: calc(40vw - 96px);
   }
 }

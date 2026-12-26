@@ -43,6 +43,7 @@ const StreakAnnouncement: React.FC<Props> = ({
         top: "var(--mc-streak-top, 30%)",
         left: "var(--mc-streak-left, 50%)",
         whiteSpace: "var(--mc-streak-wrap, normal)",
+        maxWidth: "var(--mc-streak-max-width, none)",
         transform: "translateX(-50%)",
         pointerEvents: "none",
         zIndex: 995,
