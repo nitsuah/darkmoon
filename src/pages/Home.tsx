@@ -1,5 +1,7 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
+import { Card } from "../components/21st.dev/Card";
+import { Button } from "../components/21st.dev/Button";
 import Footer from "../components/Footer";
 import ErrorBoundary from "../components/ErrorBoundary";
 import UtilityMenu from "../components/UtilityMenu";
@@ -59,8 +61,20 @@ const Home = () => {
 
       {/* Live Game Mode — single featured card */}
       <div className="game-modes-live">
-        <div className="game-card game-card--solo game-card--featured">
-          <div className="game-card__accent" />
+        <Card
+          title="Solo Practice"
+          description="Hone your aim against smart AI opponents across multiple game modes — all in your browser, no install required."
+          icon="🎯"
+          status="LIVE NOW"
+          statusType="live"
+          onClick={() => navigate("/solo")}
+          onKeyDown={(e: React.KeyboardEvent) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              navigate("/solo");
+            }
+          }}
+        >
           <div className="game-card__live-pulse">
             <span className="game-card__badge game-card__badge--live">
               ● LIVE NOW
@@ -69,20 +83,13 @@ const Home = () => {
           <div className="game-card__icon game-card__icon--large">🎯</div>
           <div className="game-card__content">
             <h3 className="game-card__title game-card__title--large">
-              <button
+              <Button
                 type="button"
                 onClick={() => navigate("/solo")}
-                style={{
-                  background: "none",
-                  border: "none",
-                  color: "inherit",
-                  font: "inherit",
-                  cursor: "pointer",
-                  padding: 0,
-                }}
+                className="game-card__cta game-card__cta--primary"
               >
                 Solo Practice
-              </button>
+              </Button>
             </h3>
             <p className="game-card__desc">
               Hone your aim against smart AI opponents across multiple game
@@ -97,14 +104,7 @@ const Home = () => {
               <li>💥 Destructible environment</li>
             </ul>
           </div>
-          <button
-            type="button"
-            className="game-card__cta game-card__cta--primary"
-            onClick={() => navigate("/solo")}
-          >
-            🎮 Play Now →
-          </button>
-        </div>
+        </Card>
       </div>
 
       {/* Coming Soon — compact teaser row */}
