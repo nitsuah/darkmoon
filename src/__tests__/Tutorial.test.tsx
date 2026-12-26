@@ -127,7 +127,9 @@ describe("Tutorial Component", () => {
       ];
 
       contents.forEach((content, index) => {
-        expect(screen.getByText(new RegExp(content))).toBeDefined();
+        expect(
+          screen.getByText((text) => text.includes(content)),
+        ).toBeDefined();
         if (index < contents.length - 1) {
           fireEvent.click(screen.getByText("Next"));
         }

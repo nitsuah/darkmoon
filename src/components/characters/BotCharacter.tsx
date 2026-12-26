@@ -10,7 +10,7 @@ import { useBotAI, BotConfig } from "./useBotAI";
 // Tag debug logger
 const tagDebug = (...args: unknown[]) => {
   const timestamp = new Date().toISOString().split("T")[1].slice(0, -1);
-  console.log(`[TAG ${timestamp}]`, ...args);
+  console.log("[TAG %s]", timestamp, ...args);
 };
 
 export interface BotCharacterProps {

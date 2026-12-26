@@ -54,11 +54,60 @@ export function filterProfanity(
   let filtered = text;
 
   wordsToFilter.forEach((word) => {
-    // Use word boundaries (\b) to match whole words only
-    // This prevents matching "hello" when filtering "hell"
-    const regex = new RegExp(`\\b${escapeRegex(word)}\\b`, "gi");
-    filtered = filtered.replace(regex, "*".repeat(word.length));
+    filtered = replaceWholeWord(filtered, word);
   });
 
   return filtered;
+}
+
+/** Word characters for `\b`, as a non-unicode RegExp sees them. */
+function isWordChar(ch: string | undefined): boolean {
+  return ch !== undefined && /^[A-Za-z0-9_]$/.test(ch);
+}
+
+/**
+ * Case folding used by a case-insensitive RegExp without the `u` flag: upper
+ * case, except that a non-ASCII character never folds to ASCII.
+ */
+function foldCase(ch: string): string {
+  const upper = ch.toUpperCase();
+  if (upper.length !== 1) return ch;
+  if (ch.charCodeAt(0) >= 128 && upper.charCodeAt(0) < 128) return ch;
+  return upper;
+}
+
+/**
+ * Replace every case-insensitive whole-word occurrence of `word` with
+ * asterisks, scanning left to right. A match must start and end on a word
+ * boundary, so "hell" does not match inside "hello". Equivalent to replacing
+ * `\b<word>\b` with the `gi` flags, but builds no RegExp from the word.
+ */
+function replaceWholeWord(text: string, word: string): string {
+  const n = word.length;
+  if (n === 0) return text;
+
+  const folded = word.split("").map(foldCase);
+  const isBoundary = (pos: number): boolean =>
+    isWordChar(text[pos - 1]) !== isWordChar(text[pos]);
+  const matchesAt = (pos: number): boolean => {
+    if (pos + n > text.length) return false;
+    if (!isBoundary(pos) || !isBoundary(pos + n)) return false;
+    for (let k = 0; k < n; k++) {
+      if (foldCase(text[pos + k]) !== folded[k]) return false;
+    }
+    return true;
+  };
+
+  let out = "";
+  let i = 0;
+  while (i < text.length) {
+    if (matchesAt(i)) {
+      out += "*".repeat(n);
+      i += n;
+    } else {
+      out += text[i];
+      i++;
+    }
+  }
+  return out;
 }
