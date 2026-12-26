@@ -1,6 +1,6 @@
 /* Mobile Button Styles */
 .mobile-action-button {
-  position: fixed;
+  position: fixed; /* Position and size: MobileControls.css */
   z-index: 1000;
   pointer-events: auto;
   user-select: none;
@@ -29,17 +29,6 @@
   cursor: pointer;
 }
 
-.mobile-action-button.bottom-center {
-  bottom: max(40px, env(safe-area-inset-bottom, 20px));
-  left: 50%;
-  transform: translateX(-50%);
-}
-
-.mobile-action-button.bottom-right {
-  bottom: max(140px, calc(140px + env(safe-area-inset-bottom, 0px)));
-  right: max(40px, env(safe-area-inset-right, 20px));
-}
-
 .mobile-button-icon {
   font-size: 28px;
   line-height: 1;
@@ -55,7 +44,7 @@
 
 .mobile-action-button:active,
 .mobile-action-button.pressed {
-  transform: translateX(-50%) scale(0.92);
+  transform: scale(0.92);
   background: linear-gradient(135deg, rgba(117, 6, 145, 1), rgba(0, 0, 0, 0.9));
   border-color: rgba(255, 255, 255, 0.6);
   box-shadow:
@@ -63,17 +52,8 @@
     0 0 30px rgba(117, 6, 145, 0.4);
 }
 
-.mobile-action-button.bottom-right:active,
-.mobile-action-button.bottom-right.pressed {
-  transform: scale(0.92);
-}
-
-/* Fire button — large, left of the right camera joystick */
+/* Fire button — large and red */
 .mobile-action-button.fire {
-  bottom: max(70px, calc(70px + env(safe-area-inset-bottom, 0px)));
-  right: max(175px, calc(175px + env(safe-area-inset-right, 0px)));
-  width: 96px;
-  height: 96px;
   background: linear-gradient(
     135deg,
     rgba(200, 30, 30, 0.85),
@@ -96,17 +76,6 @@
     0 0 30px rgba(220, 30, 30, 0.5);
 }
 
-/* Jump button on right side (stacked above fire) */
-.mobile-action-button.jump-right {
-  bottom: max(190px, calc(190px + env(safe-area-inset-bottom, 0px)));
-  right: max(175px, calc(175px + env(safe-area-inset-right, 0px)));
-}
-
-.mobile-action-button.jump-right:active,
-.mobile-action-button.jump-right.pressed {
-  transform: scale(0.92);
-}
-
 /* Hide on desktop (non-touch devices) */
 @media (hover: hover) and (pointer: fine) {
   .mobile-action-button {
@@ -121,64 +90,8 @@
   }
 }
 
-/* Smaller button on very small screens */
-@media (max-width: 400px) {
-  .mobile-action-button {
-    width: 70px;
-    height: 70px;
-    bottom: max(20px, env(safe-area-inset-bottom, 10px));
-  }
-
-  .mobile-action-button.bottom-right {
-    bottom: max(120px, calc(120px + env(safe-area-inset-bottom, 0px)));
-    right: max(20px, env(safe-area-inset-right, 10px));
-  }
-
-  .mobile-button-icon {
-    font-size: 24px;
-  }
-
-  .mobile-button-label {
-    font-size: 10px;
-  }
-}
-
-/* Portrait mode */
-@media (max-width: 767px) and (orientation: portrait) {
-  .mobile-action-button {
-    bottom: max(30px, env(safe-area-inset-bottom, 20px));
-  }
-
-  .mobile-action-button.bottom-right {
-    bottom: max(130px, calc(130px + env(safe-area-inset-bottom, 0px)));
-  }
-}
-
-/* Landscape mode - more compact */
-@media (max-height: 500px) and (orientation: landscape) {
-  .mobile-action-button {
-    width: 65px;
-    height: 65px;
-    bottom: max(15px, env(safe-area-inset-bottom, 10px));
-  }
-
-  .mobile-action-button.bottom-right {
-    bottom: max(100px, calc(100px + env(safe-area-inset-bottom, 0px)));
-    right: max(15px, env(safe-area-inset-right, 10px));
-  }
-
-  .mobile-action-button.fire {
-    width: 78px;
-    height: 78px;
-    bottom: max(55px, calc(55px + env(safe-area-inset-bottom, 0px)));
-    right: max(140px, calc(140px + env(safe-area-inset-right, 0px)));
-  }
-
-  .mobile-action-button.jump-right {
-    bottom: max(140px, calc(140px + env(safe-area-inset-bottom, 0px)));
-    right: max(140px, calc(140px + env(safe-area-inset-right, 0px)));
-  }
-
+/* Smaller text on small screens */
+@media (max-width: 400px), (max-height: 500px) and (orientation: landscape) {
   .mobile-button-icon {
     font-size: 22px;
   }

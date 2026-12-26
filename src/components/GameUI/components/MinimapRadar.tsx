@@ -24,6 +24,7 @@ const MinimapRadar: React.FC<Props> = ({
 
   return (
     <div
+      data-testid="minimap"
       style={{
         position: "fixed",
         top: "10px",

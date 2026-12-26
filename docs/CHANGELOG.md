@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Refactor: split `server/index.js` into `server/httpApp.js` (HTTP routes and middleware) and `server/matchHandlers.js` (game start, tag, end and disconnect), with unchanged behaviour (#664).
 
+- Mobile controls: the sticks and Fire, Jump and Sprint are laid out as one cluster that respects safe areas, stacked in portrait and beside the sticks in landscape. The utility menu, HUD, messages and mode menu move clear of it (#645).
+
 - Dependencies: es-toolkit 1.54, held back until now by the wallet packages.
 
 - CI: the movement check allows for its own measurement noise, and the test image runs as a non-root user.

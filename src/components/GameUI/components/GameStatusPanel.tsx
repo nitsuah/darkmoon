@@ -74,6 +74,7 @@ const GameStatusPanel: React.FC<Props> = ({
 
   return (
     <div
+      data-testid="status-panel"
       style={{
         position: "fixed",
         top: isMinimal ? "8px" : "10px",

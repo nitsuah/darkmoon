@@ -162,7 +162,7 @@ const HelpModal: React.FC = () => {
                 Deathmatch and CTF: see the goal shown when the round starts
               </li>
               <li>
-                The utility menu (bottom-right) has theme, sound and quality
+                The utility menu (☰) has theme, sound and quality
               </li>
             </ul>
           </section>

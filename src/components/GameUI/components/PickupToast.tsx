@@ -10,7 +10,7 @@ const PickupToast: React.FC<Props> = ({ toast }) => {
     <div
       style={{
         position: "fixed",
-        bottom: "90px",
+        bottom: "var(--mc-toast-bottom, 90px)",
         left: "50%",
         transform: "translateX(-50%)",
         pointerEvents: "none",

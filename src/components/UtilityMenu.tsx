@@ -80,8 +80,11 @@ const UtilityMenu: React.FC<UtilityMenuProps> = ({
     <div
       style={{
         position: "fixed",
-        bottom: isMinimal ? "12px" : "20px",
-        right: isMinimal ? "12px" : "20px",
+        // With touch controls on screen, MobileControls.css moves the menu up.
+        height: mainButtonSize,
+        top: "var(--mc-util-top, auto)",
+        bottom: `var(--mc-util-bottom, ${isMinimal ? 12 : 20}px)`,
+        right: `var(--mc-util-right, ${isMinimal ? 12 : 20}px)`,
         zIndex: 10002,
       }}
     >
@@ -90,7 +93,8 @@ const UtilityMenu: React.FC<UtilityMenuProps> = ({
         <div
           style={{
             position: "absolute",
-            bottom: isMinimal ? "50px" : "70px",
+            top: "var(--mc-util-menu-top, auto)",
+            bottom: `var(--mc-util-menu-bottom, ${isMinimal ? 50 : 70}px)`,
             right: isMinimal ? "50px" : "70px",
             backgroundColor: "rgba(0, 0, 0, 0.95)",
             border: "2px solid rgba(255, 255, 255, 0.3)",

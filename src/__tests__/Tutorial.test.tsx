@@ -122,7 +122,7 @@ describe("Tutorial Component", () => {
         "Solo play against bots",
         "W/A/S/D move",
         "Click the game to lock the mouse",
-        "utility menu in the bottom-right",
+        "utility menu (☰)",
         "Press H for controls",
       ];
 

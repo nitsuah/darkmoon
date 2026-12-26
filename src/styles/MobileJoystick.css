@@ -2,8 +2,7 @@
 body .joystick-container,
 #root .joystick-container,
 .App .joystick-container {
-  position: fixed;
-  bottom: 40px;
+  position: fixed; /* Position and size: MobileControls.css */
   z-index: 10000; /* Increased from 1000 to ensure it's above everything */
   top: auto; /* Prevent any top positioning */
   pointer-events: auto;
@@ -11,20 +10,6 @@ body .joystick-container,
   -webkit-user-select: none;
   -webkit-touch-callout: none;
   touch-action: none;
-}
-
-body .joystick-container.left,
-#root .joystick-container.left,
-.App .joystick-container.left {
-  left: 40px;
-  right: auto;
-}
-
-body .joystick-container.right,
-#root .joystick-container.right,
-.App .joystick-container.right {
-  right: 40px;
-  left: auto;
 }
 
 .joystick-label {
@@ -42,8 +27,6 @@ body .joystick-container.right,
 }
 
 .joystick-base {
-  width: 120px;
-  height: 120px;
   background: rgba(255, 255, 255, 0.1);
   border: 2px solid rgba(255, 255, 255, 0.3);
   border-radius: 50%;
@@ -59,8 +42,6 @@ body .joystick-container.right,
 }
 
 .joystick-knob {
-  width: 60px;
-  height: 60px;
   background: linear-gradient(
     135deg,
     rgba(117, 6, 145, 0.8),
@@ -108,104 +89,10 @@ body .joystick-container.right,
   }
 }
 
-/* Smaller joysticks on very small screens */
-@media (max-width: 400px) {
-  body .joystick-container.left,
-  #root .joystick-container.left,
-  .App .joystick-container.left {
-    left: 20px;
-  }
-
-  body .joystick-container.right,
-  #root .joystick-container.right,
-  .App .joystick-container.right {
-    right: 20px;
-  }
-
-  .joystick-base {
-    width: 100px;
-    height: 100px;
-  }
-
-  .joystick-knob {
-    width: 50px;
-    height: 50px;
-  }
-}
-
-/* Portrait mode - stack joysticks with more spacing */
-@media (max-width: 767px) and (orientation: portrait) {
-  body .joystick-container,
-  #root .joystick-container,
-  .App .joystick-container {
-    bottom: max(30px, env(safe-area-inset-bottom, 20px));
-  }
-
-  body .joystick-container.left,
-  #root .joystick-container.left,
-  .App .joystick-container.left {
-    left: max(30px, env(safe-area-inset-left, 20px));
-  }
-
-  body .joystick-container.right,
-  #root .joystick-container.right,
-  .App .joystick-container.right {
-    right: max(30px, env(safe-area-inset-right, 20px));
-  }
-
-  /* Slightly smaller in portrait to avoid UI overlap */
-  .joystick-base {
-    width: 110px;
-    height: 110px;
-  }
-
-  .joystick-knob {
-    width: 55px;
-    height: 55px;
-  }
-}
-
-/* Landscape mode adjustments - more compact for limited vertical space */
+/* Short landscape screens have less room above the stick */
 @media (max-height: 500px) and (orientation: landscape) {
-  body .joystick-container,
-  #root .joystick-container,
-  .App .joystick-container {
-    bottom: 15px;
-  }
-
-  body .joystick-container.left,
-  #root .joystick-container.left,
-  .App .joystick-container.left {
-    left: 15px;
-  }
-
-  body .joystick-container.right,
-  #root .joystick-container.right,
-  .App .joystick-container.right {
-    right: 15px;
-  }
-
-  .joystick-base {
-    width: 90px;
-    height: 90px;
-  }
-
-  .joystick-knob {
-    width: 45px;
-    height: 45px;
-  }
-
   .joystick-label {
     font-size: 10px;
     top: -20px;
-  }
-}
-
-/* Very tall portrait screens - more bottom spacing */
-@media (min-aspect-ratio: 1/2) and (orientation: portrait) {
-  body .joystick-container,
-  #root .joystick-container,
-  .App .joystick-container {
-    bottom: 50px;
   }
 }
