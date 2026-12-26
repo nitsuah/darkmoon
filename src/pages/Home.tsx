@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import Footer from "../components/Footer";
 import ErrorBoundary from "../components/ErrorBoundary";
 import UtilityMenu from "../components/UtilityMenu";
+import { Card } from "../components/21st.dev/Card";
+import { Button } from "../components/21st.dev/Button";
 import "../styles/App.css";
 import "../styles/Home.css";
 
@@ -57,55 +59,25 @@ const Home = () => {
         </div>
       </div>
 
-      {/* Live Game Mode — single featured card */}
-      <div className="game-modes-live">
-        <div className="game-card game-card--solo game-card--featured">
-          <div className="game-card__accent" />
-          <div className="game-card__live-pulse">
-            <span className="game-card__badge game-card__badge--live">
-              ● LIVE NOW
-            </span>
-          </div>
-          <div className="game-card__icon game-card__icon--large">🎯</div>
-          <div className="game-card__content">
-            <h3 className="game-card__title game-card__title--large">
-              <button
-                type="button"
-                onClick={() => navigate("/solo")}
-                style={{
-                  background: "none",
-                  border: "none",
-                  color: "inherit",
-                  font: "inherit",
-                  cursor: "pointer",
-                  padding: 0,
-                }}
-              >
-                Solo Practice
-              </button>
-            </h3>
-            <p className="game-card__desc">
-              Hone your aim against smart AI opponents across multiple game
-              modes — all in your browser, no install required.
-            </p>
-            <ul className="game-card__features game-card__features--grid">
-              <li>🤖 Smart AI opponents</li>
-              <li>🏃 Tag, Deathmatch & CTF</li>
-              <li>🚀 Jetpack movement</li>
-              <li>🔫 5 unique weapons</li>
-              <li>🎯 Shooting gallery</li>
-              <li>💥 Destructible environment</li>
-            </ul>
-          </div>
-          <button
-            type="button"
-            className="game-card__cta game-card__cta--primary"
-            onClick={() => navigate("/solo")}
-          >
-            🎮 Play Now →
-          </button>
-        </div>
-      </div>
+      <Card
+  title="Solo Practice"
+  description="Hone your aim against smart AI opponents across multiple game modes — all in your browser, no install required."
+  status="LIVE NOW"
+  statusType="live"
+>
+  <div className="game-card__icon game-card__icon--large">🎯</div>
+  <ul className="game-card__features game-card__features--grid">
+    <li>🤖 Smart AI opponents</li>
+    <li>🏃 Tag, Deathmatch & CTF</li>
+    <li>🚀 Jetpack movement</li>
+    <li>🔫 5 unique weapons</li>
+    <li>🎯 Shooting gallery</li>
+    <li>💥 Destructible environment</li>
+  </ul>
+  <Button onClick={() => navigate("/solo")} className="mt-2">
+    🎮 Play Now →
+  </Button>
+</Card>
 
       {/* Coming Soon — compact teaser row */}
       <div className="game-modes-soon">
