@@ -2,6 +2,7 @@ import * as React from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import * as gameInput from "../../../lib/gameInput";
+import { AIM_SIDE, cameraOffset } from "./aimOffset";
 
 const DEFAULT_DISTANCE = 3;
 const MIN_DISTANCE = 2;
@@ -48,6 +49,7 @@ export const PlayerCamera = React.memo(
   }: PlayerCameraProps) => {
     const cameraDistanceRef = React.useRef(DEFAULT_DISTANCE);
     const prevMiddleClickRef = React.useRef(false);
+      const aimBlendRef = React.useRef(0);
 
     useFrame((state, delta) => {
       if (!meshRef.current) return;
@@ -126,11 +128,13 @@ export const PlayerCamera = React.memo(
       const dist = cameraDistanceRef.current;
       const h = cameraRotationRef.current.horizontal;
       const v = cameraRotationRef.current.vertical;
-      cameraOffsetRef.current.set(
-        Math.sin(h) * Math.cos(v) * dist,
-        Math.sin(v) * dist + 3,
-        Math.cos(h) * Math.cos(v) * dist,
-      );
+      const aiming =
+        gameInput.pointerLocked &&
+        mouseControls.rightClick &&
+        !skycamRef.current;
+      cameraOffset(cameraOffsetRef.current, h, v, dist, aiming);
+      aimBlendRef.current += ((aiming ? 1 : 0) - aimBlendRef.current) * 0.15;
+      const aimSide = AIM_SIDE * aimBlendRef.current;
 
       idealCameraPositionRef.current.set(
         meshRef.current.position.x + cameraOffsetRef.current.x,
@@ -144,13 +148,16 @@ export const PlayerCamera = React.memo(
         skyTargetRef.current!.y += 12;
         state.camera.position.lerp(skyTargetRef.current!, 0.06);
       } else {
-        state.camera.position.lerp(idealCameraPositionRef.current, 0.12);
+        state.camera.position.lerp(
+          idealCameraPositionRef.current,
+          aiming ? 0.15 : 0.12,
+        );
       }
 
       state.camera.lookAt(
-        meshRef.current.position.x,
+        meshRef.current.position.x + Math.cos(h) * aimSide,
         meshRef.current.position.y + 0.5,
-        meshRef.current.position.z,
+        meshRef.current.position.z - Math.sin(h) * aimSide,
       );
     });
 
