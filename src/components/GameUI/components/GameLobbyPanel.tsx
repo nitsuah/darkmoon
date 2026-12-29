@@ -44,7 +44,9 @@ const GameLobbyPanel: React.FC<Props> = ({
   onToggleGalleryDebug,
   onHome,
 }) => {
-  const panelWidth = isMinimal ? 70 : isMobile ? 160 : 170;
+  const [isOpen, setIsOpen] = React.useState(true);
+  // Compact screens are short: the menu goes two columns wide instead.
+  const panelWidth = isMinimal ? 200 : isMobile ? 160 : 170;
   const goal = (text: string) =>
     isMinimal ? null : (
       <div style={{ color: "#bbb", fontSize: "9px", textAlign: "center" }}>
@@ -74,6 +76,15 @@ const GameLobbyPanel: React.FC<Props> = ({
         boxSizing: "border-box",
       }}
     >
+      {isMinimal && (
+        <button
+          onClick={() => setIsOpen(!isOpen)}
+          aria-expanded={isOpen}
+          style={btn("rgba(0,0,0,0)", "#555", isMobile)}
+        >
+          🎮 Game Modes {isOpen ? "▾" : "▸"}
+        </button>
+      )}
       {!isMinimal && (
         <div
           style={{
@@ -99,12 +110,23 @@ const GameLobbyPanel: React.FC<Props> = ({
         </div>
       )}
 
-      <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+      <div
+        style={
+          isMinimal
+            ? {
+                display: isOpen ? "grid" : "none",
+                gridTemplateColumns: "1fr 1fr",
+                gap: "4px",
+                marginTop: "4px",
+              }
+            : { display: "flex", flexDirection: "column", gap: "4px" }
+        }
+      >
         <button
           onClick={() => onStartGame("shooting_gallery")}
           style={btn("rgba(200,160,0,0.85)", "#ffd700", isMobile)}
         >
-          {isMinimal ? "🎯" : "🎯 Shooting Gallery"}
+          {isMinimal ? "🎯 Gallery" : "🎯 Shooting Gallery"}
         </button>
         {goal("Start here: hit targets before time runs out.")}
 
@@ -112,7 +134,9 @@ const GameLobbyPanel: React.FC<Props> = ({
           onClick={() => onStartGame("tag")}
           style={btn("rgba(55,120,200,0.8)", "#4a90e2", isMobile)}
         >
-          {isMinimal ? "▶️" : `🏃 Tag${players.size <= 1 ? " (Practice)" : ""}`}
+          {isMinimal
+            ? "🏃 Tag"
+            : `🏃 Tag${players.size <= 1 ? " (Practice)" : ""}`}
         </button>
         {goal("Laser tag: pass IT on to the bot.")}
 
@@ -121,7 +145,7 @@ const GameLobbyPanel: React.FC<Props> = ({
             onClick={() => onStartGame("deathmatch")}
             style={btn("rgba(180,40,40,0.8)", "#dc3545", isMobile)}
           >
-            {isMinimal ? "🔫" : "💀 Deathmatch"}
+            💀 Deathmatch
           </button>
         )}
         {players.size >= 2 && goal("First to 10 kills wins.")}
@@ -131,13 +155,14 @@ const GameLobbyPanel: React.FC<Props> = ({
             onClick={() => onStartGame("ctf")}
             style={btn("rgba(120,60,170,0.8)", "#9b59b6", isMobile)}
           >
-            {isMinimal ? "🚩" : "🚩 CTF"}
+            🚩 CTF
           </button>
         )}
         {players.size >= 2 && goal("Bring the enemy flag back to base.")}
 
         <div
           style={{
+            gridColumn: "1 / -1",
             height: "1px",
             background: "rgba(255,255,255,0.12)",
             margin: "2px 0",
@@ -148,14 +173,14 @@ const GameLobbyPanel: React.FC<Props> = ({
           onClick={openHelp}
           style={btn("rgba(50,50,80,0.85)", "#555", isMobile)}
         >
-          {isMinimal ? "🕹️" : "🕹️ Controls"}
+          🕹️ Controls
         </button>
 
         <button
           onClick={onHome}
           style={btn("rgba(50,50,80,0.85)", "#555", isMobile)}
         >
-          {isMinimal ? "🏠" : "🏠 Back to home"}
+          {isMinimal ? "🏠 Home" : "🏠 Back to home"}
         </button>
 
         {onToggleDebug && (
@@ -167,7 +192,7 @@ const GameLobbyPanel: React.FC<Props> = ({
               isMobile,
             )}
           >
-            {isMinimal ? "🔧" : botDebugMode ? "⏹ Debug OFF" : "🔧 Debug Mode"}
+            {botDebugMode ? "⏹ Debug OFF" : "🔧 Debug Mode"}
           </button>
         )}
 
@@ -180,11 +205,7 @@ const GameLobbyPanel: React.FC<Props> = ({
               isMobile,
             )}
           >
-            {isMinimal
-              ? "🎯"
-              : galleryDebugMode
-                ? "⏹ Gallery OFF"
-                : "🎯 Gallery Debug"}
+            {galleryDebugMode ? "⏹ Gallery OFF" : "🎯 Gallery Debug"}
           </button>
         )}
       </div>
