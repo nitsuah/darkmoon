@@ -39,13 +39,10 @@ export async function startRound(page: Page, mode: Mode) {
   await expect.poll(() => secondsLeft(page)).toBeLessThan(start);
 }
 
-/**
- * The rounds in the magazine, as the status panel shows them (deathmatch).
- * null while it shows none, such as after picking up a weapon without ammo.
- */
-export async function ammo(page: Page): Promise<number | null> {
-  const [, rounds] = /\[(\d+)\]/.exec(await status(page).innerText()) ?? [];
-  return rounds === undefined ? null : Number(rounds);
+/** Kills so far, all players together (deathmatch). */
+export async function kills(page: Page): Promise<number> {
+  const text = await status(page).innerText();
+  return [...text.matchAll(/💀 .+?: (\d+)/g)].reduce((sum, [, n]) => sum + Number(n), 0);
 }
 
 /** Shots fired this round (shooting gallery). */
