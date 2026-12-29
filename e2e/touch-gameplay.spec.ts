@@ -167,8 +167,9 @@ test("jump leaves the ground and lands", async ({ page }) => {
     })
     .toBeGreaterThan(0.3);
   await touch(cdp, "touchEnd");
+  // The game runs slower than the clock on a runner that draws few frames.
   await expect
-    .poll(async () => (await position(page)).y, { timeout: 15_000 })
+    .poll(async () => (await position(page)).y, { timeout: 60_000 })
     .toBeLessThanOrEqual(0.01);
 });
 
@@ -192,10 +193,12 @@ test("a held sprint speeds up the walk until it is let go", async ({ page }) => 
               Math.hypot(to.x - from.x, to.z - from.z) /
                 ((performance.now() - startedAt) / 1000),
             );
-          }, 400);
+          }, 300);
         }),
     );
 
+  // Walk out further than the sprint brings the player back, so that neither
+  // ends against whatever is behind the spawn point.
   const back = { ...move, y: move.y + 40 };
   await touch(cdp, "touchStart", move);
   await touch(cdp, "touchMove", forward);
@@ -203,18 +206,21 @@ test("a held sprint speeds up the walk until it is let go", async ({ page }) => 
   const walking = await speed();
   await touch(cdp, "touchStart", forward, sprint);
   await touch(cdp, "touchMove", back, sprint);
-  await page.waitForTimeout(150);
+  await page.waitForTimeout(100);
   const sprinting = await speed();
-  // Lift only the sprint finger; the stick stays down.
-  await touch(cdp, "touchEnd", sprint);
+  // DevTools can only lift every finger at once, so the thumb goes back on the
+  // stick: sprint must not stay held after its finger is gone.
+  await touch(cdp, "touchEnd");
+  await touch(cdp, "touchStart", move);
   await touch(cdp, "touchMove", forward);
   await expect(page.locator(SPRINT)).not.toHaveClass(/pressed/);
-  await page.waitForTimeout(150);
+  await page.waitForTimeout(100);
   const after = await speed();
   await touch(cdp, "touchEnd");
 
   const speeds = JSON.stringify({ walking, sprinting, after });
   expect(sprinting, speeds).toBeGreaterThan(walking * 1.25);
+  expect(after, speeds).toBeGreaterThan(walking * 0.5);
   expect(after, speeds).toBeLessThan(sprinting * 0.85);
 });
 
