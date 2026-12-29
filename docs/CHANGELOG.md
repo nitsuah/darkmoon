@@ -9,12 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-- Mobile HUD: the compact landscape status panel shows health, ammo and the mode's score or objective, which were hidden there. Touch players can pause from the utility menu, the pause menu lists the scores, and the pause and results dialogs scroll on short screens (#648).
 - Tests: the nightly journeys share player actions and state checks (`tests/journeys/game.ts`), play a full deathmatch round, and attach the last step and browser errors to a failure (#654).
 - Lobby: on small landscape phones every button has a text label, the menu is two columns so nothing is clipped, and it can be collapsed (#647).
 
 - Mobile controls: the reload meter, kill feed and pickup toast no longer cover the crosshair, the aim area or each other. On portrait phones the meter sits above the aim area with the toast and feed beside it, and the kill-streak text no longer draws over the meter (#645).
 
+- Mobile HUD: the compact landscape status panel shows health, ammo and the mode's score or objective, which were hidden there. Touch players can pause from the utility menu, the pause menu lists the scores, and the pause and results dialogs scroll on short screens (#648).
 - Mobile action buttons: one press and one release per touch. A held button stays held (no 150 ms release, no release on re-render), and lifting, cancelling, losing the pointer or leaving the app releases it. Enter and Space hold the focused button (#644).
 - Refactor: split `server/index.js` into `server/httpApp.js` (HTTP routes and middleware) and `server/matchHandlers.js` (game start, tag, end and disconnect), with unchanged behaviour (#664).
 
@@ -34,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Build: resync `package-lock.json` with `package.json` so `npm ci` passes again.
 
 - Refactor: split `PlayerWeapon.tsx` into `usePlayerWeaponFire`, `useWeaponSwitch` and `useWeaponAmmo` hooks with unchanged behaviour (#659).
+
 
 - Refactor: extract the mouse and touch listener effect from `Solo.tsx` into a `usePointerTouchInput` hook (#643).
 - Refactor: extract gallery target helpers (ROWS, TargetDef, buildTargetDefs, TARGET_DEFS, TargetState, computeGalleryAward, FIRST_TARGET_ID, pickTargetToRaise, makeTargetState, secureRandom) into `src/pages/Solo/components/galleryTargets.ts` (#641).
@@ -68,7 +69,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CI: run the risk guard from the trusted base-branch workflow after bootstrap.
 
 - CI: pull requests now run the shared risk guard check (`.github/workflows/risk-guard.yml`) (#577).
-
 ### Fixed
 
 - **Reticle-aimed shots** — normal shots now start on the camera ray through the viewport-centre reticle, so hit detection follows the aim line instead of a parallel line above it (#578).
