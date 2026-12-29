@@ -179,49 +179,29 @@ test("a held sprint speeds up the walk until it is let go", async ({ page }) => 
   const sprint = await centre(page, SPRINT, 2);
   const forward = { ...move, y: move.y - 40 };
 
-  // Units per second, timed in the page so a slow runner does not matter.
+  // Read from the game, not timed here: a slow runner and the walls around the
+  // spawn point both distort distance over time.
   const speed = () =>
-    page.evaluate(
-      () =>
-        new Promise<number>((resolve) => {
-          const read = () => window.__darkmoonTest!.getSnapshot().position!;
-          const from = read();
-          const startedAt = performance.now();
-          setTimeout(() => {
-            const to = read();
-            resolve(
-              Math.hypot(to.x - from.x, to.z - from.z) /
-                ((performance.now() - startedAt) / 1000),
-            );
-          }, 300);
-        }),
-    );
+    page.evaluate(() => window.__darkmoonTest!.getMoveSpeed());
+  const slow = { timeout: 30_000 };
 
-  // Walk out further than the sprint brings the player back, so that neither
-  // ends against whatever is behind the spawn point.
-  const back = { ...move, y: move.y + 40 };
+  const walk = 2;
+  const run = 5;
   await touch(cdp, "touchStart", move);
   await touch(cdp, "touchMove", forward);
-  await page.waitForTimeout(600);
-  const walking = await speed();
+  await expect.poll(speed, slow).toBe(walk);
   await touch(cdp, "touchStart", forward, sprint);
-  await touch(cdp, "touchMove", back, sprint);
-  await page.waitForTimeout(100);
-  const sprinting = await speed();
+  await expect.poll(speed, slow).toBe(run);
   // DevTools can only lift every finger at once, so the thumb goes back on the
   // stick: sprint must not stay held after its finger is gone.
   await touch(cdp, "touchEnd");
+  await expect.poll(speed, slow).toBe(0);
   await touch(cdp, "touchStart", move);
   await touch(cdp, "touchMove", forward);
+  await expect.poll(speed, slow).toBeGreaterThan(0);
+  expect(await speed(), "sprint is still held").toBe(walk);
   await expect(page.locator(SPRINT)).not.toHaveClass(/pressed/);
-  await page.waitForTimeout(100);
-  const after = await speed();
   await touch(cdp, "touchEnd");
-
-  const speeds = JSON.stringify({ walking, sprinting, after });
-  expect(sprinting, speeds).toBeGreaterThan(walking * 1.25);
-  expect(after, speeds).toBeGreaterThan(walking * 0.5);
-  expect(after, speeds).toBeLessThan(sprinting * 0.85);
 });
 
 test("controls have names and stay on screen through a rotation", async ({

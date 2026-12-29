@@ -10,6 +10,7 @@ import {
 import { usePlayerState } from "../../../lib/hooks/usePlayerState";
 import usePlayerMovement from "../../../lib/hooks/usePlayerMovement";
 import { getSoundManager } from "../../../components/SoundManager";
+import { testControl } from "../../../lib/gameInput";
 import {
   computeJetpackThrust,
   shouldActivateJetpackFromMobile,
@@ -207,6 +208,7 @@ export const PlayerMovement = React.memo(
           jetpackActiveRef.current,
           keysPressedRef.current[SHIFT] ?? false,
         );
+        if (import.meta.env.DEV) testControl.moveSpeed = speed;
 
         currentSpeedRef.current = THREE.MathUtils.lerp(
           currentSpeedRef.current,
@@ -281,6 +283,7 @@ export const PlayerMovement = React.memo(
         );
       } else {
         // Decelerate
+        if (import.meta.env.DEV) testControl.moveSpeed = 0;
         currentSpeedRef.current = THREE.MathUtils.lerp(
           currentSpeedRef.current,
           0,
