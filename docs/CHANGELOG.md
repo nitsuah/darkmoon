@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Onboarding: the tutorial shows a control diagram (touch) or key map (desktop), has Back and resumes where it was left, fits short screens, and offers an optional practice step. It is no longer drawn under the touch controls (#646).
 - Desktop: only a click on the game captures the mouse. A click on a tutorial or menu button did too, so the next button could not be clicked.
+- Tests: the nightly journeys share player actions and state checks (`tests/journeys/game.ts`), play a full deathmatch round, and attach the last step and browser errors to a failure (#654).
 - Lobby: on small landscape phones every button has a text label, the menu is two columns so nothing is clipped, and it can be collapsed (#647).
 
 - Mobile controls: the reload meter, kill feed and pickup toast no longer cover the crosshair, the aim area or each other. On portrait phones the meter sits above the aim area with the toast and feed beside it, and the kill-streak text no longer draws over the meter (#645).
