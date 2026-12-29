@@ -8,7 +8,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 2000;
+  /* Above the touch controls and the utility menu. */
+  z-index: 10010;
   backdrop-filter: blur(4px);
 }
 
@@ -20,6 +21,11 @@
   width: 90%;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
   animation: tutorialSlideIn 0.3s ease-out;
+  /* The body scrolls on short screens; the buttons stay in view. */
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 16px);
+  box-sizing: border-box;
 }
 
 @keyframes tutorialSlideIn {
@@ -50,6 +56,8 @@
 
 .tutorial-body {
   margin-bottom: 2rem;
+  overflow-y: auto;
+  min-height: 0;
 }
 
 .tutorial-body p {
@@ -63,6 +71,7 @@
   display: flex;
   gap: 1rem;
   justify-content: flex-end;
+  flex-wrap: wrap;
 }
 
 .tutorial-button {
@@ -98,4 +107,148 @@
 
 .tutorial-button:active {
   transform: translateY(0);
+}
+
+@media (max-height: 420px), (max-width: 420px) {
+  .tutorial-content {
+    padding: 1rem;
+  }
+
+  .tutorial-header,
+  .tutorial-body {
+    margin-bottom: 0.75rem;
+  }
+
+  .tutorial-header h2 {
+    font-size: 1.15rem;
+  }
+
+  .tutorial-footer {
+    gap: 0.5rem;
+  }
+}
+
+.control-keys {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 0.75rem;
+  margin: 0.75rem 0 0;
+  color: var(--text-primary);
+  font-size: 0.85rem;
+}
+
+.control-keys dd {
+  margin: 0;
+}
+
+/* A small screen, with each control where MobileControls.css puts it. */
+.control-diagram {
+  position: relative;
+  width: 200px;
+  height: 250px;
+  margin: 0.75rem auto 0;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+}
+
+.control-diagram-spot {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  padding: 2px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  color: var(--text-primary);
+  font-size: 9px;
+  line-height: 1.1;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.control-diagram-spot.move {
+  left: 8px;
+  bottom: 8px;
+}
+
+.control-diagram-spot.aim {
+  right: 8px;
+  bottom: 8px;
+}
+
+.control-diagram-spot.sprint {
+  left: 8px;
+  bottom: 68px;
+}
+
+.control-diagram-spot.fire {
+  right: 8px;
+  bottom: 68px;
+}
+
+.control-diagram-spot.jump {
+  right: 64px;
+  bottom: 68px;
+}
+
+@media (orientation: landscape) {
+  .control-diagram {
+    width: 320px;
+    height: 140px;
+  }
+
+  .control-diagram-spot.sprint {
+    left: 68px;
+    bottom: 8px;
+  }
+
+  .control-diagram-spot.fire {
+    right: 68px;
+    bottom: 8px;
+  }
+
+  .control-diagram-spot.jump {
+    right: 68px;
+    bottom: 68px;
+  }
+}
+
+.practice-card {
+  position: fixed;
+  top: max(8px, env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(300px, calc(100vw - 16px));
+  padding: 8px 12px;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.9);
+  color: white;
+  font-size: 0.85rem;
+  text-align: center;
+  z-index: 2000;
+}
+
+/* Under the utility button, which is top centre in touch landscape. */
+@media (orientation: landscape) and (pointer: coarse) {
+  .practice-card {
+    top: calc(max(8px, env(safe-area-inset-top, 0px)) + 52px);
+  }
+}
+
+.practice-card p {
+  margin: 0 0 4px;
+}
+
+.practice-card ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 10px;
+  margin: 0 0 6px;
+  padding: 0;
+  list-style: none;
 }
