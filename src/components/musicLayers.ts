@@ -106,7 +106,7 @@ export function createCombatMusic(
   masterGain.gain.value = 0;
   masterGain.connect(destinationGain);
 
-  const tone = (type: OscillatorType, frequency: number) => {
+  const tone = (type: OscillatorNode["type"], frequency: number) => {
     const oscillator = ctx.createOscillator();
     oscillator.type = type;
     oscillator.frequency.value = frequency;
@@ -130,7 +130,7 @@ export function createCombatMusic(
   pulse.connect(masterGain);
 
   // Each LFO swings one parameter around its base value.
-  const lfo = (frequency: number, depth: number, target: AudioParam) => {
+  const lfo = (frequency: number, depth: number, target: GainNode["gain"]) => {
     const oscillator = tone("sine", frequency);
     const gain = ctx.createGain();
     gain.gain.value = depth;
