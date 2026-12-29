@@ -9,7 +9,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-- Tests: each journey run keeps a browsable HTML report, a screenshot per step and a video of a full round (`tests/journeys/README.md`, #653).
 - Tests: the nightly journeys share player actions and state checks (`tests/journeys/game.ts`), play a full deathmatch round, and attach the last step and browser errors to a failure (#654).
 - Lobby: on small landscape phones every button has a text label, the menu is two columns so nothing is clipped, and it can be collapsed (#647).
 
@@ -37,6 +36,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 
 - Refactor: extract the mouse and touch listener effect from `Solo.tsx` into a `usePointerTouchInput` hook (#643).
+- Tests: journeys play Tag, Capture the Flag and a gallery shot, and `tests/journeys/FEATURE_MATRIX.md` maps shipped features to tests (#651).
+- Tests: each journey run keeps a browsable HTML report, a screenshot per step and a video of a full round (`tests/journeys/README.md`, #653).
 - Refactor: extract gallery target helpers (ROWS, TargetDef, buildTargetDefs, TARGET_DEFS, TargetState, computeGalleryAward, FIRST_TARGET_ID, pickTargetToRaise, makeTargetState, secureRandom) into `src/pages/Solo/components/galleryTargets.ts` (#641).
 - Refactor: share stuck-detection logic in useBotAI via botMovement.ts helpers detectStuck and applyBotMoveWithStuckDetection (#642)
 
