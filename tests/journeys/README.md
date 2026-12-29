@@ -14,8 +14,18 @@ Nightly "AI user" journeys: the happy paths a player takes, run by `.github/work
 Baselines are Linux-only. Always use the Playwright image (same version as `@playwright/test`):
 
 ```sh
-docker run --rm -v "$PWD:/w" -w /w mcr.microsoft.com/playwright:v1.66.0-jammy \
+docker run --rm -v "$PWD:/w" -w /w mcr.microsoft.com/playwright:v1.66.1-jammy \
   sh -c "npm ci && npm run test:journeys -- --update-snapshots"
 ```
 
 Drop `--update-snapshots` to check. CI sets `CI=true`, where a missing baseline fails. Soak new journeys with `CI=true ... --retries 0 --repeat-each 3`.
+
+## Evidence from a run
+
+Every run of the Journeys workflow, passing or failing, uploads one artifact named `journeys-report`, kept 14 days. Download it from the run's page (Actions → Journeys → the run → Artifacts), or with `gh run download <run-id> -n journeys-report`, and unzip it.
+
+- `journeys-report/html/`: the browsable report. Open it with `npx playwright show-report journeys-report/html`. Each test shows its feature tag, browser project, a screenshot per step and its attachments.
+- `journeys-report/report.json`: what the shared harness reads.
+- `test-results/journeys/`: one folder per test. The deathmatch round in `rounds.spec.ts` always has a video; a failed test also has a video, a screenshot, `diagnostics.txt` (last step, page and console errors, failed requests) and `trace.zip`, opened with `npx playwright show-trace <path>`.
+
+The journeys talk only to the local preview server and use no accounts, so the evidence holds no credentials.
