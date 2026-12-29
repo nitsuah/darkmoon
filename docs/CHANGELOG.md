@@ -9,7 +9,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-- Tests: phone portrait and landscape projects play the game with real touches, and `e2e/README.md` describes what runs on a pull request and how to check on real phones (#652).
 - Tests: the nightly journeys share player actions and state checks (`tests/journeys/game.ts`), play a full deathmatch round, and attach the last step and browser errors to a failure (#654).
 - Lobby: on small landscape phones every button has a text label, the menu is two columns so nothing is clipped, and it can be collapsed (#647).
 
@@ -31,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Build: return to TypeScript 6 and resync `package-lock.json`, so `npm ci` passes again. TypeScript 7 is held back until typescript-eslint supports it.
 
+- Tests: phone portrait and landscape projects play the game with real touches, and `e2e/README.md` describes what runs on a pull request and how to check on real phones (#652).
 - Build: resync `package-lock.json` with `package.json` so `npm ci` passes again.
 
 - Refactor: split `PlayerWeapon.tsx` into `usePlayerWeaponFire`, `useWeaponSwitch` and `useWeaponAmmo` hooks with unchanged behaviour (#659).
