@@ -195,7 +195,7 @@ body .mobile-action-button.bottom-right {
   body:has(.joystick-container) {
     --mc-streak-size: initial;
     --mc-streak-max-width: none;
-    --mc-toast-max-width: calc(40vw - 96px);
+    --mc-toast-max-width: calc(40vw - 118px);
   }
 }
 

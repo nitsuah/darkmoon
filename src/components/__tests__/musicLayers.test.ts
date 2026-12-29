@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { createBackgroundMusic } from "../musicLayers";
+import { createBackgroundMusic, createCombatMusic } from "../musicLayers";
 
 class MockGain {
   gain = { value: 1 };
@@ -94,5 +94,22 @@ describe("musicLayers.createBackgroundMusic", () => {
     oscillators.forEach((o) => {
       expect(typeof o.start).toBe("function");
     });
+  });
+});
+
+describe("musicLayers.createCombatMusic", () => {
+  it("returns a silent master gain and faster LFOs than the background", () => {
+    const ctx = new MockAudioContext() as unknown as AudioContext;
+    const destination = ctx.createGain();
+
+    const calm = createBackgroundMusic(ctx, destination);
+    const combat = createCombatMusic(ctx, destination);
+
+    expect(combat.masterGain.gain.value).toBe(0);
+    const lfoRates = (layer: typeof combat) =>
+      layer.oscillators.map((o) => o.frequency.value).filter((f) => f < 20);
+    expect(Math.min(...lfoRates(combat))).toBeGreaterThan(
+      Math.max(...lfoRates(calm)),
+    );
   });
 });
