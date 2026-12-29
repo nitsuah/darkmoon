@@ -38,6 +38,9 @@ export function usePointerTouchInput(
     };
 
     const onWheel = (e: WheelEvent) => {
+      // Dialogs that scroll keep their wheel.
+      if (e.target instanceof Element && e.target.closest("[data-scrollable]"))
+        return;
       e.preventDefault();
       if (e.altKey) {
         gameInput.cameraZoom.delta += e.deltaY > 0 ? 0.5 : -0.5;
