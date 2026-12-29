@@ -205,7 +205,7 @@ const Solo: React.FC = () => {
 
   // Game timer
   useEffect(() => {
-    if (!gameState.isActive || !gameManager.current) return;
+    if (!gameState.isActive || isPaused || !gameManager.current) return;
     const id = setInterval(() => {
       if (gameManager.current && gameState.isActive) {
         gameManager.current.updateGameTimer(1);
@@ -213,7 +213,7 @@ const Solo: React.FC = () => {
       }
     }, 1000);
     return () => clearInterval(id);
-  }, [gameState.isActive, syncGameState]);
+  }, [gameState.isActive, isPaused, syncGameState]);
 
   const rockPositions = useRockPositions();
   const { initializeForSocket } = useSoloGame();

@@ -188,7 +188,12 @@ const SoloHUD: React.FC<SoloHUDProps> = ({
             ? Array.from(players.values(), (p) => ({
                 id: p.id,
                 name: p.name,
-                score: Math.floor(gameState.scores[p.id] ?? 0),
+                // Capture the flag keeps its score per team.
+                score: Math.floor(
+                  gameState.scores[
+                    (gameState.mode === "ctf" && p.team) || p.id
+                  ] ?? 0,
+                ),
               })).sort((a, b) => b.score - a.score)
             : []
         }

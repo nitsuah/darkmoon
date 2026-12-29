@@ -403,6 +403,8 @@ const GameStatusPanel: React.FC<Props> = ({
           display: "flex",
           // Side by side on the compact panel, to stay above the move stick.
           flexDirection: isMinimal ? "row" : "column",
+          // The debug buttons do not fit on one row.
+          flexWrap: isMinimal ? "wrap" : "nowrap",
           gap: "3px",
           marginTop: "4px",
         }}

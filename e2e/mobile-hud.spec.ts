@@ -5,12 +5,12 @@ import { test, expect, type Locator, type Page } from "@playwright/test";
 
 /**
  * A real touch on an element that must be the topmost thing at its centre.
- * locator.tap() is not used: its hit check reads the touch's clientX/Y, which
- * Chromium's touch emulation reports offset on this page, although the touch
- * itself lands on the element.
+ * locator.tap() is not used: on this branch any mouse press, the ones a touch
+ * emulates included, can capture the pointer, which upsets its hit check.
  */
 async function touch(page: Page, target: Locator) {
   await expect(target).toBeVisible();
+  await reachable(page, target);
   await expect
     .poll(() =>
       target.evaluate((el) => {
@@ -19,8 +19,6 @@ async function touch(page: Page, target: Locator) {
           r.x + r.width / 2,
           r.y + r.height / 2,
         );
-        // Scroll a dialog that is taller than a short screen.
-        if (!el.contains(top)) el.scrollIntoView({ block: "nearest" });
         return el.contains(top);
       }),
     )
@@ -36,19 +34,31 @@ async function touch(page: Page, target: Locator) {
   await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
 }
 
-/** The element can be scrolled to and nothing covers it. */
-async function reachable(target: Locator) {
-  await expect
-    .poll(() =>
-      target.evaluate((el) => {
-        el.scrollIntoView({ block: "nearest" });
-        const r = el.getBoundingClientRect();
-        return el.contains(
-          document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2),
-        );
-      }),
-    )
-    .toBe(true);
+const isOnTop = (target: Locator) =>
+  target.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return el.contains(
+      document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2),
+    );
+  });
+
+/** Nothing covers the element, after swiping as a player would to reach it. */
+async function reachable(page: Page, target: Locator) {
+  const cdp = await page.context().newCDPSession(page);
+  const { width, height } = page.viewportSize()!;
+  await expect(async () => {
+    if (!(await isOnTop(target))) {
+      const box = (await target.boundingBox())!;
+      await cdp.send("Input.synthesizeScrollGesture", {
+        x: width / 2,
+        y: height / 2,
+        yDistance: box.y > height / 2 ? -100 : 100,
+        gestureSourceType: "touch",
+      });
+    }
+    expect(await isOnTop(target)).toBe(true);
+  }).toPass({ timeout: 20_000 });
+  await cdp.detach();
 }
 
 for (const [width, height] of [
@@ -95,7 +105,7 @@ for (const [width, height] of [
       await expect(page.getByTestId("pause-scores")).toBeVisible();
       await page.screenshot({ path: testInfo.outputPath("pause.png") });
       for (const name of [/Restart/, /Quit to Menu/, /Resume/]) {
-        await reachable(page.getByRole("button", { name }));
+        await reachable(page, page.getByRole("button", { name }));
       }
       await touch(page, page.getByRole("button", { name: /Resume/ }));
 
@@ -103,8 +113,8 @@ for (const [width, height] of [
       const again = page.getByRole("button", { name: /Again/ });
       await expect(again).toBeVisible();
       await page.screenshot({ path: testInfo.outputPath("results.png") });
-      await reachable(page.getByRole("button", { name: /Main Menu/ }));
-      await reachable(again);
+      await reachable(page, page.getByRole("button", { name: /Main Menu/ }));
+      await reachable(page, again);
     });
   });
 }

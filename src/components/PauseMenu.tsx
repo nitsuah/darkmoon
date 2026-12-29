@@ -1,7 +1,11 @@
 import * as React from "react";
 import { Button } from "./21st.dev/Button";
 import "../styles/Button.css";
-import { isTouchDevice, openHelp } from "../lib/hooks/useDialog";
+import {
+  isTouchDevice,
+  openHelp,
+  useDialogFocus,
+} from "../lib/hooks/useDialog";
 
 interface PauseMenuProps {
   isVisible: boolean;
@@ -19,6 +23,7 @@ const PauseMenu: React.FC<PauseMenuProps> = ({
   onQuit,
   scores = [],
 }) => {
+  const dialogRef = useDialogFocus(isVisible);
   if (!isVisible) return null;
 
   return (
@@ -38,6 +43,9 @@ const PauseMenu: React.FC<PauseMenuProps> = ({
       }}
     >
       <div
+        ref={dialogRef}
+        tabIndex={-1}
+        data-scrollable
         style={{
           // Scrolls on a short screen.
           maxHeight: "92vh",
