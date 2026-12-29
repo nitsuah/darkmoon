@@ -1,9 +1,9 @@
-import { test, expect, step, settle, trackPageErrors } from './darkmoon';
+import { test, expect, step, settle, pageErrors } from './darkmoon';
+import { openSolo } from './game';
 
 test('player starts a solo round from the landing page', {
   tag: ['@feature:solo-practice'],
 }, async ({ page }) => {
-  const errors = trackPageErrors(page);
   await page.goto('/');
   await settle(page);
 
@@ -24,7 +24,7 @@ test('player starts a solo round from the landing page', {
         return !!b && b.width > 0 && b.height > 0;
       })
       .toBe(true);
-    await page.waitForTimeout(1500); // first frames of the Three.js scene
+    await expect(page.getByTestId('mode-menu')).toBeVisible({ timeout: 90_000 });
   }, { screenshot: false });
 
   await step(page, 'open the utility menu from the game screen', async () => {
@@ -32,13 +32,12 @@ test('player starts a solo round from the landing page', {
     await expect(page.getByTitle('Quality Settings')).toBeVisible();
   }, { screenshot: false });
 
-  expect(errors, 'uncaught page errors while starting solo').toEqual([]);
+  expect(pageErrors(page), 'uncaught page errors while starting solo').toEqual([]);
 });
 
 test('player starts the shooting gallery', {
   tag: ['@feature:shooting-gallery'],
 }, async ({ page }) => {
-  const errors = trackPageErrors(page);
   await page.goto('/solo?debug=1');
   await expect(page.locator('canvas').first()).toBeVisible({ timeout: 90_000 });
 
@@ -47,5 +46,5 @@ test('player starts the shooting gallery', {
     await expect(page.getByText(/🎯 GALLERY/).first()).toBeVisible({ timeout: 90_000 });
   }, { screenshot: false });
 
-  expect(errors, 'uncaught page errors in the gallery').toEqual([]);
+  expect(pageErrors(page), 'uncaught page errors in the gallery').toEqual([]);
 });
