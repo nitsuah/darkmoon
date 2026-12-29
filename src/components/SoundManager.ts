@@ -7,10 +7,28 @@
 import SoundEngine from "./SoundEngine";
 import { applyVolumes } from "./soundHelpers";
 import * as soundEffects from "./soundEffects";
-import { createBackgroundMusic } from "./musicLayers";
+import { createBackgroundMusic, createCombatMusic } from "./musicLayers";
 import { createLogger } from "../lib/utils/logger";
 
 const log = createLogger("SoundManager");
+
+const COMBAT_FADE_IN_S = 1.5;
+const COMBAT_IDLE_S = 3;
+const COMBAT_FADE_OUT_S = 4;
+
+// Ramp from wherever the gain is now, dropping any ramp still in progress.
+const rampGain = (
+  gain: GainNode["gain"],
+  target: number,
+  ctx: AudioContext,
+  seconds: number,
+) => {
+  const now = ctx.currentTime;
+  const current = gain.value;
+  gain.cancelScheduledValues(now);
+  gain.setValueAtTime(current, now);
+  gain.linearRampToValueAtTime(target, now + seconds);
+};
 
 class SoundManager {
   private audioContext: AudioContext | null = null;
@@ -24,6 +42,9 @@ class SoundManager {
   private masterVolume: number = 0.3;
   private musicVolume: number = 0.15;
   private sfxVolume: number = 0.2;
+  private combatMusic: ReturnType<typeof createCombatMusic> | null = null;
+  private inCombat: boolean = false;
+  private lastCombatEventAt: number = 0;
 
   constructor() {
     // Initialize audio context on first user interaction
@@ -124,6 +145,7 @@ class SoundManager {
    * Stop background music (with fade out)
    */
   public stopBackgroundMusic() {
+    this.stopCombatMusic();
     const ctx = this.getAudioContext();
     const musicGain = this.getMusicGain();
     if (this.backgroundOscillators && ctx && musicGain) {
@@ -159,6 +181,60 @@ class SoundManager {
       } catch (error) {
         console.error("Error stopping music:", error);
       }
+    }
+  }
+
+  /**
+   * Note a combat event (the player fired or was hit): fade the combat layer
+   * in, or keep it playing.
+   */
+  public triggerCombatMusic() {
+    const ctx = this.getAudioContext();
+    const musicGain = this.getMusicGain();
+    if (!ctx || !musicGain || this.isMuted) return;
+
+    try {
+      this.resumeAudioContext();
+      this.lastCombatEventAt = ctx.currentTime;
+      if (!this.combatMusic) {
+        this.combatMusic = createCombatMusic(ctx, musicGain);
+        this.combatMusic.oscillators.forEach((osc) => osc.start());
+      }
+      if (!this.inCombat) {
+        rampGain(this.combatMusic.masterGain.gain, 1, ctx, COMBAT_FADE_IN_S);
+        this.inCombat = true;
+      }
+    } catch (error) {
+      log.error("Failed to start combat music:", error);
+    }
+  }
+
+  /**
+   * Call every frame: fades the combat layer out once combat has gone quiet.
+   */
+  public updateCombatMusic() {
+    const ctx = this.getAudioContext();
+    if (!ctx || !this.combatMusic || !this.inCombat) return;
+    if (ctx.currentTime - this.lastCombatEventAt < COMBAT_IDLE_S) return;
+
+    rampGain(this.combatMusic.masterGain.gain, 0, ctx, COMBAT_FADE_OUT_S);
+    this.inCombat = false;
+  }
+
+  private stopCombatMusic() {
+    const ctx = this.getAudioContext();
+    if (!ctx || !this.combatMusic) return;
+
+    const { masterGain, oscillators } = this.combatMusic;
+    this.combatMusic = null;
+    this.inCombat = false;
+    try {
+      rampGain(masterGain.gain, 0, ctx, COMBAT_FADE_OUT_S);
+      oscillators.forEach((osc) =>
+        osc.stop(ctx.currentTime + COMBAT_FADE_OUT_S),
+      );
+    } catch (error) {
+      log.error("Failed to stop combat music:", error);
     }
   }
 
