@@ -53,6 +53,7 @@ interface SoloHUDProps {
   currentFPS: number;
   setQuality: React.Dispatch<React.SetStateAction<QualityLevel>>;
   isPaused: boolean;
+  onPause: () => void;
   onResume: () => void;
   onRestart: () => void;
   onQuit: () => void;
@@ -91,6 +92,7 @@ const SoloHUD: React.FC<SoloHUDProps> = ({
   currentFPS,
   setQuality,
   isPaused,
+  onPause,
   onResume,
   onRestart,
   onQuit,
@@ -169,15 +171,32 @@ const SoloHUD: React.FC<SoloHUDProps> = ({
 
       {/* Utility Menu (Mute, Quality Settings). Solo has nobody to chat with,
           so there is no chat button until multiplayer is playable. */}
-      <UtilityMenu
-        currentFPS={currentFPS}
-        showFps={showDebug}
-        onQualityChange={setQuality}
-      />
+      <div style={{ display: isPaused ? "none" : "contents" }}>
+        <UtilityMenu
+          currentFPS={currentFPS}
+          showFps={showDebug}
+          onQualityChange={setQuality}
+          onPause={gameState.isActive ? onPause : undefined}
+        />
+      </div>
 
       {/* Pause Menu */}
       <PauseMenu
         isVisible={isPaused}
+        scores={
+          gameState.isActive
+            ? Array.from(players.values(), (p) => ({
+                id: p.id,
+                name: p.name,
+                // Capture the flag keeps its score per team.
+                score: Math.floor(
+                  gameState.scores[
+                    (gameState.mode === "ctf" && p.team) || p.id
+                  ] ?? 0,
+                ),
+              })).sort((a, b) => b.score - a.score)
+            : []
+        }
         onResume={onResume}
         onRestart={onRestart}
         onQuit={onQuit}

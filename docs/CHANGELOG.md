@@ -9,21 +9,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Onboarding: the tutorial shows a control diagram (touch) or key map (desktop), has Back and resumes where it was left, fits short screens, and offers an optional practice step. It is no longer drawn under the touch controls (#646).
+- Desktop: only a click on the game captures the mouse. A click on a tutorial or menu button did too, so the next button could not be clicked.
 - Tests: the nightly journeys share player actions and state checks (`tests/journeys/game.ts`), play a full deathmatch round, and attach the last step and browser errors to a failure (#654).
 - Lobby: on small landscape phones every button has a text label, the menu is two columns so nothing is clipped, and it can be collapsed (#647).
 
 - Mobile controls: the reload meter, kill feed and pickup toast no longer cover the crosshair, the aim area or each other. On portrait phones the meter sits above the aim area with the toast and feed beside it, and the kill-streak text no longer draws over the meter (#645).
 
+- Mobile HUD: the compact landscape status panel shows health, ammo and the mode's score or objective, which were hidden there. Touch players can pause from the utility menu, the pause menu lists the scores, and the pause and results dialogs scroll on short screens (#648).
 - Mobile action buttons: one press and one release per touch. A held button stays held (no 150 ms release, no release on re-render), and lifting, cancelling, losing the pointer or leaving the app releases it. Enter and Space hold the focused button (#644).
 - Refactor: split `server/index.js` into `server/httpApp.js` (HTTP routes and middleware) and `server/matchHandlers.js` (game start, tag, end and disconnect), with unchanged behaviour (#664).
 
 - Mobile controls: the sticks and Fire, Jump and Sprint are laid out as one cluster that respects safe areas, stacked in portrait and beside the sticks in landscape. The utility menu, HUD, messages and mode menu move clear of it (#645).
 
+- Tests: each journey run keeps a browsable HTML report, a screenshot per step and a video of a full round (`tests/journeys/README.md`, #653).
 - Dependencies: es-toolkit 1.54, held back until now by the wallet packages.
 
 - CI: the movement check allows for its own measurement noise, and the test image runs as a non-root user.
 
 - CI: clear the Semgrep findings. Pin GitHub Actions to commit SHAs, match CORS wildcard entries and profanity words by string scan, and pass log format strings as constants. No behaviour change.
+- Audio: a combat music layer (`createCombatMusic`), not yet played in game; the triggers are the next parts of #630 (#723).
 - CI: match the Playwright image to the locked package version, so the nightly journeys can find their browsers.
 
 - Refactor: bring three files under 500 lines with unchanged behaviour. `Bots.tsx` hands weapon fire to a `useBotWeapons` hook (#660), `SoundManager.ts` plays the RCS, sprint and scaled landing sounds through `soundEffects.ts` (#661), and the `PlayerCharacter.tsx` prop types live in `PlayerCharacter.types.ts` (#662).
@@ -37,6 +42,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 
 - Refactor: extract the mouse and touch listener effect from `Solo.tsx` into a `usePointerTouchInput` hook (#643).
+- Tests: journeys play Tag, Capture the Flag and a gallery shot, and `tests/journeys/FEATURE_MATRIX.md` maps shipped features to tests (#651).
+- Tests: each journey run keeps a browsable HTML report, a screenshot per step and a video of a full round (`tests/journeys/README.md`, #653).
 - Refactor: extract gallery target helpers (ROWS, TargetDef, buildTargetDefs, TARGET_DEFS, TargetState, computeGalleryAward, FIRST_TARGET_ID, pickTargetToRaise, makeTargetState, secureRandom) into `src/pages/Solo/components/galleryTargets.ts` (#641).
 - Refactor: share stuck-detection logic in useBotAI via botMovement.ts helpers detectStuck and applyBotMoveWithStuckDetection (#642)
 

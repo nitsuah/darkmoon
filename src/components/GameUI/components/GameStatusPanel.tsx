@@ -3,6 +3,7 @@ import { GameState, Player } from "../../GameManager";
 import { isTouchDevice } from "../../../lib/hooks/useDialog";
 import { formatTime } from "../uiFormat";
 import { WEAPONS } from "../../combat/WeaponManager";
+import CompactStatus from "./CompactStatus";
 
 interface Props {
   gameState: GameState;
@@ -70,7 +71,7 @@ const GameStatusPanel: React.FC<Props> = ({
   }, [isLow]);
   const pulse = isLow && pulseTick;
 
-  const panelWidth = isMinimal ? 70 : isMobile ? 120 : 170;
+  const panelWidth = isMinimal ? 92 : isMobile ? 120 : 170;
 
   return (
     <div
@@ -125,6 +126,17 @@ const GameStatusPanel: React.FC<Props> = ({
       >
         ⏱️ {formatTime(t)}
       </div>
+
+      {isMinimal && (
+        <CompactStatus
+          gameState={gameState}
+          currentPlayer={currentPlayer}
+          itPlayer={itPlayer}
+          currentPlayerId={currentPlayerId}
+          galleryCombo={galleryCombo}
+          galleryMultiplier={galleryMultiplier}
+        />
+      )}
 
       {/* TAG MODE INFO */}
       {gameState.mode === "tag" && !isMinimal && (
@@ -388,7 +400,9 @@ const GameStatusPanel: React.FC<Props> = ({
       {/* BUTTONS — always stacked, mode-aware */}
       <div
         style={{
-          display: "flex",
+          // Two a row on the compact panel, to stay above the move stick.
+          display: isMinimal ? "grid" : "flex",
+          gridTemplateColumns: "1fr 1fr",
           flexDirection: "column",
           gap: "3px",
           marginTop: "4px",
