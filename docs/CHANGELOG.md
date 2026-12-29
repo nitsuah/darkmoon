@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Tests: each journey run keeps a browsable HTML report, a screenshot per step and a video of a full round (`tests/journeys/README.md`, #653).
 - Tests: the nightly journeys share player actions and state checks (`tests/journeys/game.ts`), play a full deathmatch round, and attach the last step and browser errors to a failure (#654).
 - Lobby: on small landscape phones every button has a text label, the menu is two columns so nothing is clipped, and it can be collapsed (#647).
 

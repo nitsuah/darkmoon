@@ -23,7 +23,14 @@ export default defineConfig({
   workers: 1,
   retries: process.env.CI ? 1 : 0, // pass-on-retry = flaky, not an issue
   timeout: 180_000,
-  reporter: [['list'], ['json', { outputFile: path.join(repoRoot, 'journeys-report', 'report.json') }]],
+  // The shared workflow uploads journeys-report/ and test-results/ after every
+  // run, passing or failing (artifact `journeys-report`, kept 14 days). The
+  // harness reads report.json; the HTML report is for people.
+  reporter: [
+    ['list'],
+    ['json', { outputFile: path.join(repoRoot, 'journeys-report', 'report.json') }],
+    ['html', { outputFolder: path.join(repoRoot, 'journeys-report', 'html'), open: 'never' }],
+  ],
   expect: {
     timeout: 30_000, // software WebGL makes the game screen slow
     toHaveScreenshot: { maxDiffPixels: 100, animations: 'disabled', caret: 'hide', scale: 'css' },
@@ -43,6 +50,7 @@ export default defineConfig({
     reducedMotion: 'reduce',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
+    video: 'retain-on-failure',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } } }],
 });

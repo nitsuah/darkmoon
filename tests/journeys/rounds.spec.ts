@@ -1,6 +1,9 @@
 import { test, expect, step, pageErrors } from './darkmoon';
 import * as game from './game';
 
+// A whole round on film, also when it passes.
+test.use({ video: 'on' });
+
 test('player plays a deathmatch round and leaves it', {
   tag: ['@feature:deathmatch'],
 }, async ({ page }) => {
