@@ -86,7 +86,7 @@ const GameResultsScreen: React.FC<Props> = ({
       };
 
   return (
-    <div style={containerStyle}>
+    <div style={containerStyle} data-scrollable>
       <div
         style={{
           fontSize: isMinimal ? "18px" : "28px",
