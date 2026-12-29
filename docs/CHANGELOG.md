@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 - Mobile HUD: the compact landscape status panel shows health, ammo and the mode's score or objective, which were hidden there. Touch players can pause from the utility menu, the pause menu lists the scores, and the pause and results dialogs scroll on short screens (#648).
+- Tests: the nightly journeys share player actions and state checks (`tests/journeys/game.ts`), play a full deathmatch round, and attach the last step and browser errors to a failure (#654).
 - Lobby: on small landscape phones every button has a text label, the menu is two columns so nothing is clipped, and it can be collapsed (#647).
 
 - Mobile controls: the reload meter, kill feed and pickup toast no longer cover the crosshair, the aim area or each other. On portrait phones the meter sits above the aim area with the toast and feed beside it, and the kill-streak text no longer draws over the meter (#645).
