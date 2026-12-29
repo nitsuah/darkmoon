@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Mobile HUD: the compact landscape status panel shows health, ammo and the mode's score or objective, which were hidden there. Touch players can pause from the utility menu, the pause menu lists the scores, and the pause and results dialogs scroll on short screens (#648).
 - Mobile action buttons: one press and one release per touch. A held button stays held (no 150 ms release, no release on re-render), and lifting, cancelling, losing the pointer or leaving the app releases it. Enter and Space hold the focused button (#644).
+- Audio: combat music fades in over 1.5 s when you fire or are hit and out over 4 s after 3 s of quiet. It follows the music volume and mute, and stops when you leave the match (Part of #630).
+
 - Refactor: split `server/index.js` into `server/httpApp.js` (HTTP routes and middleware) and `server/matchHandlers.js` (game start, tag, end and disconnect), with unchanged behaviour (#664).
 
 - Mobile controls: the sticks and Fire, Jump and Sprint are laid out as one cluster that respects safe areas, stacked in portrait and beside the sticks in landscape. The utility menu, HUD, messages and mode menu move clear of it (#645).
