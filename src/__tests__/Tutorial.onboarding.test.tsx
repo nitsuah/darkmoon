@@ -7,8 +7,14 @@ const next = (times: number) => {
   for (let i = 0; i < times; i++) fireEvent.click(screen.getByText("Next"));
 };
 
+// jsdom looks like a small touch screen; a wide window is a desktop.
+const desktop = () => {
+  window.localStorage.clear();
+  window.innerWidth = 1280;
+};
+
 describe("Tutorial onboarding", () => {
-  beforeEach(() => window.localStorage.clear());
+  beforeEach(desktop);
 
   it("resumes an unfinished tutorial and can go back", () => {
     const first = render(<Tutorial />);
@@ -38,6 +44,30 @@ describe("Tutorial onboarding", () => {
 
     fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.queryByText(/Try each control/)).not.toBeInTheDocument();
+  });
+});
+
+describe("practice goals", () => {
+  beforeEach(desktop);
+
+  const practice = () => {
+    render(<Tutorial />);
+    next(4);
+    fireEvent.click(screen.getByText("Practice first"));
+  };
+
+  it("ignore typing and a mouse that does not turn the camera", () => {
+    practice();
+    const input = document.body.appendChild(document.createElement("input"));
+    const canvas = document.body.appendChild(document.createElement("canvas"));
+
+    fireEvent.keyDown(input, { key: "w" });
+    fireEvent.pointerMove(canvas);
+    expect(screen.getByText(/⬜ Move/)).toBeInTheDocument();
+    expect(screen.getByText(/⬜ Look/)).toBeInTheDocument();
+
+    input.remove();
+    canvas.remove();
   });
 });
 

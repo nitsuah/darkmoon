@@ -47,9 +47,23 @@ const PracticeCard: React.FC<{ touch: boolean; onDone: () => void }> = ({
           ? [...current, ...added.map((goal) => goal.id)]
           : current;
       });
-    const onKey = (e: KeyboardEvent) =>
+    const onKey = (e: KeyboardEvent) => {
+      // Typing in chat does not move the player.
+      if (
+        e.target instanceof Element &&
+        e.target.closest("input, textarea, [contenteditable]")
+      )
+        return;
       mark((goal) => !!goal.keys?.includes(e.key.toLowerCase()));
-    const onPointer = (e: Event) =>
+    };
+    const onPointer = (e: Event) => {
+      // The mouse only turns the camera while locked or with a button held.
+      if (
+        e.type === "pointermove" &&
+        !document.pointerLockElement &&
+        !(e as MouseEvent).buttons
+      )
+        return;
       mark(
         (goal) =>
           !!goal.target &&
@@ -57,6 +71,7 @@ const PracticeCard: React.FC<{ touch: boolean; onDone: () => void }> = ({
           e.target instanceof Element &&
           e.target.closest(goal.target) !== null,
       );
+    };
     window.addEventListener("keydown", onKey, true);
     window.addEventListener("pointerdown", onPointer, true);
     window.addEventListener("pointermove", onPointer, true);

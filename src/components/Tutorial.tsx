@@ -10,6 +10,7 @@ import {
   useDialogFocus,
   useEscapeToClose,
 } from "../lib/hooks/useDialog";
+import { useMobileDetection } from "../lib/hooks/useMobileDetection";
 
 const DONE_KEY = "darkmoon-tutorial-complete";
 const STEP_KEY = "darkmoon-tutorial-step";
@@ -31,11 +32,17 @@ const Tutorial: React.FC<TutorialProps> = ({ onComplete }) => {
   const [isPracticing, setIsPracticing] = useState(false);
 
   const isTouch = isTouchDevice();
+  // The on-screen controls are only drawn on small touch screens.
+  const hasTouchControls = useMobileDetection();
   const dialogRef = useDialogFocus(isVisible);
 
   const goTo = (next: number) => {
-    window.localStorage.setItem(STEP_KEY, String(next));
     setStep(next);
+    try {
+      window.localStorage.setItem(STEP_KEY, String(next));
+    } catch {
+      // Full or blocked storage only loses the place to resume from.
+    }
   };
 
   const handleComplete = () => {
@@ -109,7 +116,7 @@ const Tutorial: React.FC<TutorialProps> = ({ onComplete }) => {
 
   if (isPracticing) {
     return (
-      <PracticeCard touch={isTouch} onDone={() => setIsPracticing(false)} />
+      <PracticeCard touch={hasTouchControls} onDone={() => setIsPracticing(false)} />
     );
   }
 
