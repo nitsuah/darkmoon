@@ -9,7 +9,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-- Tests: each journey run keeps a browsable HTML report, a screenshot per step and a video of a full round (`tests/journeys/README.md`, #653).
 - Tests: the nightly journeys share player actions and state checks (`tests/journeys/game.ts`), play a full deathmatch round, and attach the last step and browser errors to a failure (#654).
 - Lobby: on small landscape phones every button has a text label, the menu is two columns so nothing is clipped, and it can be collapsed (#647).
 
@@ -20,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Mobile controls: the sticks and Fire, Jump and Sprint are laid out as one cluster that respects safe areas, stacked in portrait and beside the sticks in landscape. The utility menu, HUD, messages and mode menu move clear of it (#645).
 
+- Tests: each journey run keeps a browsable HTML report, a screenshot per step and a video of a full round (`tests/journeys/README.md`, #653).
 - Dependencies: es-toolkit 1.54, held back until now by the wallet packages.
 
 - CI: the movement check allows for its own measurement noise, and the test image runs as a non-root user.
