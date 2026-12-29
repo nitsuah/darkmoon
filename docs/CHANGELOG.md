@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Tests: the nightly journeys share player actions and state checks (`tests/journeys/game.ts`), play a full deathmatch round, and attach the last step and browser errors to a failure (#654).
+
 - Mobile controls: the reload meter, kill feed and pickup toast no longer cover the crosshair, the aim area or each other. On portrait phones the meter sits above the aim area with the toast and feed beside it, and the kill-streak text no longer draws over the meter (#645).
 
 - Mobile action buttons: one press and one release per touch. A held button stays held (no 150 ms release, no release on re-render), and lifting, cancelling, losing the pointer or leaving the app releases it. Enter and Space hold the focused button (#644).
