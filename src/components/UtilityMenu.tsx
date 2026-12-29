@@ -14,6 +14,8 @@ interface UtilityMenuProps {
   currentFPS?: number;
   showFps?: boolean;
   onQualityChange?: (quality: QualityLevel) => void;
+  /** Offered during a round; touch players have no Escape key. */
+  onPause?: () => void;
 }
 
 const UtilityMenu: React.FC<UtilityMenuProps> = ({
@@ -22,6 +24,7 @@ const UtilityMenu: React.FC<UtilityMenuProps> = ({
   currentFPS = 60,
   showFps = false,
   onQualityChange,
+  onPause,
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
@@ -163,13 +166,32 @@ const UtilityMenu: React.FC<UtilityMenuProps> = ({
             transform: isExpanded
               ? "translateX(0)"
               : `translateX(${
-                  (drawerButtonSize + (isMinimal ? 6 : 8)) * 4 + mainButtonSize
+                  (drawerButtonSize + (isMinimal ? 6 : 8)) * 5 + mainButtonSize
                 }px)`,
             opacity: isExpanded ? 1 : 0,
             transition: "all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55)",
             pointerEvents: isExpanded ? "auto" : "none",
           }}
         >
+          {onPause && (
+            <Button
+              onClick={() => {
+                onPause();
+                setIsExpanded(false);
+                setShowQualityMenu(false);
+              }}
+              className="round-btn"
+              title="Pause"
+              style={{
+                width: `${drawerButtonSize}px`,
+                height: `${drawerButtonSize}px`,
+                fontSize: isMinimal ? "16px" : "20px",
+              }}
+            >
+              ⏸️
+            </Button>
+          )}
+
           <Button
             onClick={() => {
               toggleTheme();

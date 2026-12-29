@@ -97,6 +97,7 @@ const baseProps: React.ComponentProps<typeof SoloHUD> = {
   currentFPS: 60,
   setQuality: vi.fn(),
   isPaused: true,
+  onPause: vi.fn(),
   onResume: vi.fn(),
   onRestart: vi.fn(),
   onQuit: vi.fn(),
