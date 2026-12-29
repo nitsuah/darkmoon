@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Audio: a combat music layer (`createCombatMusic`), not yet played in game; the triggers are the next parts of #630 (#723).
 - Lobby: on small landscape phones every button has a text label, the menu is two columns so nothing is clipped, and it can be collapsed (#647).
 
 - Mobile controls: the reload meter, kill feed and pickup toast no longer cover the crosshair, the aim area or each other. On portrait phones the meter sits above the aim area with the toast and feed beside it, and the kill-streak text no longer draws over the meter (#645).

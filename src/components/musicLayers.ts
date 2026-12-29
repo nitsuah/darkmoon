@@ -93,3 +93,53 @@ export function createBackgroundMusic(
 
   return { masterGain, oscillators };
 }
+
+/**
+ * The layer that plays over the background music in combat: darker and lower,
+ * with faster LFOs. The master gain starts silent so the caller can fade it in.
+ */
+export function createCombatMusic(
+  ctx: AudioContext,
+  destinationGain: GainNode,
+): { masterGain: GainNode; oscillators: OscillatorNode[] } {
+  const masterGain = ctx.createGain();
+  masterGain.gain.value = 0;
+  masterGain.connect(destinationGain);
+
+  const tone = (type: OscillatorType, frequency: number) => {
+    const oscillator = ctx.createOscillator();
+    oscillator.type = type;
+    oscillator.frequency.value = frequency;
+    return oscillator;
+  };
+
+  // Low, dissonant pulse
+  const bass1 = tone("sawtooth", 55);
+  const bass2 = tone("sawtooth", 58.27);
+  const stab = tone("square", 110);
+  const filter = ctx.createBiquadFilter();
+  const pulse = ctx.createGain();
+  filter.type = "lowpass";
+  filter.frequency.value = 500;
+  filter.Q.value = 2;
+  pulse.gain.value = 0.2;
+  bass1.connect(filter);
+  bass2.connect(filter);
+  stab.connect(filter);
+  filter.connect(pulse);
+  pulse.connect(masterGain);
+
+  // Each LFO swings one parameter around its base value.
+  const lfo = (frequency: number, depth: number, target: AudioParam) => {
+    const oscillator = tone("sine", frequency);
+    const gain = ctx.createGain();
+    gain.gain.value = depth;
+    oscillator.connect(gain);
+    gain.connect(target);
+    return oscillator;
+  };
+  const sweep = lfo(0.8, 250, filter.frequency);
+  const throb = lfo(4, 0.1, pulse.gain);
+
+  return { masterGain, oscillators: [bass1, bass2, stab, sweep, throb] };
+}
