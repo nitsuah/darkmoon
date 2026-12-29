@@ -9,7 +9,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-- Audio: a combat music layer (`createCombatMusic`), not yet played in game; the triggers are the next parts of #630 (#723).
 - Tests: the nightly journeys share player actions and state checks (`tests/journeys/game.ts`), play a full deathmatch round, and attach the last step and browser errors to a failure (#654).
 - Lobby: on small landscape phones every button has a text label, the menu is two columns so nothing is clipped, and it can be collapsed (#647).
 
@@ -25,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CI: the movement check allows for its own measurement noise, and the test image runs as a non-root user.
 
 - CI: clear the Semgrep findings. Pin GitHub Actions to commit SHAs, match CORS wildcard entries and profanity words by string scan, and pass log format strings as constants. No behaviour change.
+- Audio: a combat music layer (`createCombatMusic`), not yet played in game; the triggers are the next parts of #630 (#723).
 - CI: match the Playwright image to the locked package version, so the nightly journeys can find their browsers.
 
 - Refactor: bring three files under 500 lines with unchanged behaviour. `Bots.tsx` hands weapon fire to a `useBotWeapons` hook (#660), `SoundManager.ts` plays the RCS, sprint and scaled landing sounds through `soundEffects.ts` (#661), and the `PlayerCharacter.tsx` prop types live in `PlayerCharacter.types.ts` (#662).
