@@ -400,11 +400,10 @@ const GameStatusPanel: React.FC<Props> = ({
       {/* BUTTONS — always stacked, mode-aware */}
       <div
         style={{
-          display: "flex",
-          // Side by side on the compact panel, to stay above the move stick.
-          flexDirection: isMinimal ? "row" : "column",
-          // The debug buttons do not fit on one row.
-          flexWrap: isMinimal ? "wrap" : "nowrap",
+          // Two a row on the compact panel, to stay above the move stick.
+          display: isMinimal ? "grid" : "flex",
+          gridTemplateColumns: "1fr 1fr",
+          flexDirection: "column",
           gap: "3px",
           marginTop: "4px",
         }}
