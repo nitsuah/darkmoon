@@ -192,25 +192,24 @@ test("a held sprint speeds up the walk until it is let go", async ({ page }) => 
               Math.hypot(to.x - from.x, to.z - from.z) /
                 ((performance.now() - startedAt) / 1000),
             );
-          }, 600);
+          }, 400);
         }),
     );
 
-  // Turn about between samples so walls do not end the walk.
   const back = { ...move, y: move.y + 40 };
   await touch(cdp, "touchStart", move);
   await touch(cdp, "touchMove", forward);
-  await page.waitForTimeout(200);
+  await page.waitForTimeout(600);
   const walking = await speed();
   await touch(cdp, "touchStart", forward, sprint);
   await touch(cdp, "touchMove", back, sprint);
-  await page.waitForTimeout(200);
+  await page.waitForTimeout(150);
   const sprinting = await speed();
   // Lift only the sprint finger; the stick stays down.
   await touch(cdp, "touchEnd", sprint);
   await touch(cdp, "touchMove", forward);
   await expect(page.locator(SPRINT)).not.toHaveClass(/pressed/);
-  await page.waitForTimeout(200);
+  await page.waitForTimeout(150);
   const after = await speed();
   await touch(cdp, "touchEnd");
 
