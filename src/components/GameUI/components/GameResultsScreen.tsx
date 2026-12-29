@@ -69,6 +69,8 @@ const GameResultsScreen: React.FC<Props> = ({
         top: "50%",
         left: "50%",
         transform: "translate(-50%, -50%)",
+        maxHeight: "90vh",
+        overflowY: "auto",
         backgroundColor: "rgba(0,0,0,0.92)",
         border: isGallery
           ? "2px solid #ffd700"

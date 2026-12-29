@@ -514,6 +514,7 @@ const Solo: React.FC = () => {
         currentFPS={currentFPS}
         setQuality={setQuality}
         isPaused={isPaused}
+        onPause={() => setIsPaused(true)}
         onResume={() => setIsPaused(false)}
         onRestart={() => {
           const mode = gameManager.current?.getGameState().mode;

@@ -1,13 +1,15 @@
 import * as React from "react";
 import { Button } from "./21st.dev/Button";
 import "../styles/Button.css";
-import { openHelp } from "../lib/hooks/useDialog";
+import { isTouchDevice, openHelp } from "../lib/hooks/useDialog";
 
 interface PauseMenuProps {
   isVisible: boolean;
   onResume: () => void;
   onRestart: () => void;
   onQuit: () => void;
+  /** The round's scores, highest first. */
+  scores?: { id: string; name: string; score: number }[];
 }
 
 const PauseMenu: React.FC<PauseMenuProps> = ({
@@ -15,6 +17,7 @@ const PauseMenu: React.FC<PauseMenuProps> = ({
   onResume,
   onRestart,
   onQuit,
+  scores = [],
 }) => {
   if (!isVisible) return null;
 
@@ -36,11 +39,15 @@ const PauseMenu: React.FC<PauseMenuProps> = ({
     >
       <div
         style={{
+          // Scrolls on a short screen.
+          maxHeight: "92vh",
+          overflowY: "auto",
+          boxSizing: "border-box",
           backgroundColor: "rgba(0, 0, 0, 0.95)",
           border: "2px solid rgba(255, 255, 255, 0.3)",
           borderRadius: "12px",
-          padding: "30px 40px",
-          minWidth: "300px",
+          padding: "clamp(12px, 4vh, 30px) clamp(16px, 6vw, 40px)",
+          minWidth: "min(300px, 80vw)",
           textAlign: "center",
           color: "white",
           fontFamily: "monospace",
@@ -56,6 +63,28 @@ const PauseMenu: React.FC<PauseMenuProps> = ({
         >
           ⏸️ PAUSED
         </h2>
+
+        {scores.length > 0 && (
+          <div
+            data-testid="pause-scores"
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              gap: "4px 14px",
+              justifyContent: "center",
+              maxWidth: "300px",
+              margin: "0 auto",
+              fontSize: "12px",
+              color: "#aaa",
+            }}
+          >
+            {scores.map((s) => (
+              <span key={s.id}>
+                {s.name}: {s.score}
+              </span>
+            ))}
+          </div>
+        )}
 
         <div
           style={{
@@ -89,7 +118,7 @@ const PauseMenu: React.FC<PauseMenuProps> = ({
             color: "#888",
           }}
         >
-          Press ESC to resume
+          {isTouchDevice() ? "Tap Resume to continue" : "Press ESC to resume"}
         </div>
       </div>
     </div>
