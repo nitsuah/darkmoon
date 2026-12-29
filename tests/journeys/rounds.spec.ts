@@ -13,10 +13,11 @@ test('player plays a deathmatch round and leaves it', {
     await game.startRound(page, 'deathmatch');
   }, { screenshot: false });
 
-  await step(page, 'fire and spend ammo', async () => {
-    await expect.poll(() => game.ammo(page)).not.toBeNull();
-    const before = (await game.ammo(page))!;
-    await game.fireUntil(page, async () => ((await game.ammo(page)) ?? before) < before);
+  // The round starts with the unlimited laser, so a shot leaves no number on
+  // screen; the kill score is what moves.
+  await step(page, 'fire while the kill score climbs', async () => {
+    const before = await game.kills(page);
+    await game.fireUntil(page, async () => (await game.kills(page)) > before);
   }, { screenshot: false });
 
   await step(page, 'pause and resume', async () => {
