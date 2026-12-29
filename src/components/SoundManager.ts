@@ -197,6 +197,8 @@ class SoundManager {
       this.resumeAudioContext();
       this.lastCombatEventAt = ctx.currentTime;
       if (!this.combatMusic) {
+        // The engine's music bus starts at full gain: set the music volume.
+        musicGain.gain.value = this.musicVolume;
         this.combatMusic = createCombatMusic(ctx, musicGain);
         this.combatMusic.oscillators.forEach((osc) => osc.start());
       }
@@ -221,7 +223,8 @@ class SoundManager {
     this.inCombat = false;
   }
 
-  private stopCombatMusic() {
+  /** Fade the combat layer out for good, e.g. when the match is left. */
+  public stopCombatMusic() {
     const ctx = this.getAudioContext();
     if (!ctx || !this.combatMusic) return;
 

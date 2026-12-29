@@ -11,6 +11,7 @@ import CTFBases from "../../../components/world/CTFBases";
 import BotTracers from "../../../components/world/BotTracers";
 import GrenadeProjectiles from "../../../components/world/GrenadeProjectiles";
 import { ShotgunVFX } from "./ShotgunVFX";
+import CombatMusic from "./CombatMusic";
 import ShootingGallery from "./ShootingGallery";
 import type { SoloSceneProps } from "./SoloScene.types";
 
@@ -126,6 +127,8 @@ export const SoloScene: React.FC<Props> = ({
         BOT3_CONFIG={BOT3_CONFIG}
         BOT4_CONFIG={BOT4_CONFIG}
       />
+
+      <CombatMusic />
 
       <WeaponPickups
         playerPositionRef={playerPositionRef}

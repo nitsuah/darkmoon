@@ -171,7 +171,7 @@ describe("SoundManager combat music", () => {
         masterGain: MockGain;
         oscillators: MockOscillator[];
       } | null;
-      engine: { audioContext: MockAudioContext };
+      engine: { audioContext: MockAudioContext; musicGain: MockGain };
     };
     const ctx = state.engine.audioContext;
     return { sm, state, ctx };
@@ -213,5 +213,16 @@ describe("SoundManager combat music", () => {
     sm.toggleMute();
     sm.triggerCombatMusic();
     expect(state.combatMusic).toBeNull();
+  });
+
+  it("plays at the music volume and goes silent with mute", async () => {
+    const { sm, state } = await setup();
+    sm.triggerCombatMusic();
+    const bus = state.engine.musicGain.gain;
+    expect(bus.value).toBe(0.15);
+    sm.toggleMute();
+    expect(bus.value).toBe(0);
+    sm.toggleMute();
+    expect(bus.value).toBe(0.15);
   });
 });
