@@ -35,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Build: return to TypeScript 6 and resync `package-lock.json`, so `npm ci` passes again. TypeScript 7 is held back until typescript-eslint supports it.
 
+- Tests: phone portrait and landscape projects play the game with real touches, and `e2e/README.md` describes what runs on a pull request and how to check on real phones (#652).
 - Build: resync `package-lock.json` with `package.json` so `npm ci` passes again.
 
 - Refactor: split `PlayerWeapon.tsx` into `usePlayerWeaponFire`, `useWeaponSwitch` and `useWeaponAmmo` hooks with unchanged behaviour (#659).

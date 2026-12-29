@@ -56,6 +56,8 @@ export const testControl: {
   pickupsDisabled: boolean;
   /** The live game camera, published by PlayerWeapon in dev builds (#482). */
   camera: import("three").Camera | null;
+  /** The speed the player's input asks for, or 0 when idle (#652). */
+  moveSpeed: number;
 } = {
   aimPoint: null,
   equip: null,
@@ -63,6 +65,7 @@ export const testControl: {
   botsFrozen: false,
   pickupsDisabled: false,
   camera: null,
+  moveSpeed: 0,
 };
 
 export function resetTestControl(): void {
@@ -72,4 +75,5 @@ export function resetTestControl(): void {
   testControl.botsFrozen = false;
   testControl.pickupsDisabled = false;
   testControl.camera = null;
+  testControl.moveSpeed = 0;
 }

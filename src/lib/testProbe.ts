@@ -38,6 +38,8 @@ export interface DarkmoonTestProbe {
   /** Compare the firing ray with the reticle (#482); null before the camera exists. */
   getAimRays: () => AimRays | null;
   getSnapshot: () => TestSnapshot;
+  /** The speed the player's input asks for (walk 2, sprint 5), or 0 when idle. */
+  getMoveSpeed: () => number;
   /** Whether the app observed the browser pointer-lock state. */
   getPointerLocked: () => boolean;
   /** Aim the player's shots at a target's live position until cleared. */
@@ -90,6 +92,7 @@ export function installTestProbe(
 
   window.__darkmoonTest = {
     getSnapshot: getSnapshotFn,
+    getMoveSpeed: () => testControl.moveSpeed,
     getPointerLocked: () => pointerLocked,
     getAimRays: () => computeAimRays(),
     aimAt: (targetId) => {

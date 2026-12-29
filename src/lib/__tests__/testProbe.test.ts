@@ -152,6 +152,7 @@ describe("test probe controls (#497)", () => {
       botsFrozen: false,
       pickupsDisabled: false,
       camera: null,
+      moveSpeed: 0,
     });
   });
 
