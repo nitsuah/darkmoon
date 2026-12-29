@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Onboarding: the tutorial shows a control diagram (touch) or key map (desktop), has Back and resumes where it was left, fits short screens, and offers an optional practice step. It is no longer drawn under the touch controls (#646).
+- Desktop: only a click on the game captures the mouse. A click on a tutorial or menu button did too, so the next button could not be clicked.
+
 - Mobile controls: the reload meter, kill feed and pickup toast no longer cover the crosshair, the aim area or each other. On portrait phones the meter sits above the aim area with the toast and feed beside it, and the kill-streak text no longer draws over the meter (#645).
 
 - Mobile action buttons: one press and one release per touch. A held button stays held (no 150 ms release, no release on re-render), and lifting, cancelling, losing the pointer or leaving the app releases it. Enter and Space hold the focused button (#644).

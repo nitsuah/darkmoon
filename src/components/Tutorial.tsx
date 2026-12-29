@@ -3,11 +3,23 @@ import { useState, useEffect } from "react";
 import "../styles/Tutorial.css";
 import { Button } from "./21st.dev/Button";
 import "../styles/Button.css";
+import ControlDiagram from "./ControlDiagram";
+import PracticeCard from "./PracticeCard";
 import {
   isTouchDevice,
   useDialogFocus,
   useEscapeToClose,
 } from "../lib/hooks/useDialog";
+
+const DONE_KEY = "darkmoon-tutorial-complete";
+const STEP_KEY = "darkmoon-tutorial-step";
+const STEP_COUNT = 5;
+
+/** Where a tutorial left unfinished carries on from. */
+const savedStep = () => {
+  const step = Number(window.localStorage.getItem(STEP_KEY));
+  return Number.isInteger(step) && step > 0 && step < STEP_COUNT ? step : 0;
+};
 
 interface TutorialProps {
   onComplete?: () => void;
@@ -15,25 +27,36 @@ interface TutorialProps {
 
 const Tutorial: React.FC<TutorialProps> = ({ onComplete }) => {
   const [isVisible, setIsVisible] = useState(false);
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(savedStep);
+  const [isPracticing, setIsPracticing] = useState(false);
 
   const isTouch = isTouchDevice();
   const dialogRef = useDialogFocus(isVisible);
 
+  const goTo = (next: number) => {
+    window.localStorage.setItem(STEP_KEY, String(next));
+    setStep(next);
+  };
+
   const handleComplete = () => {
-    window.localStorage.setItem("darkmoon-tutorial-complete", "true");
+    window.localStorage.setItem(DONE_KEY, "true");
+    window.localStorage.removeItem(STEP_KEY);
     setIsVisible(false);
     onComplete?.();
   };
 
   // Esc skips the tutorial instead of opening Pause on top of it.
   useEscapeToClose(isVisible, () => handleComplete());
+  useEscapeToClose(isPracticing, () => setIsPracticing(false));
+
+  const startPractice = () => {
+    handleComplete();
+    setIsPracticing(true);
+  };
 
   useEffect(() => {
     // Check if user has seen the tutorial
-    const hasSeenTutorial = window.localStorage.getItem(
-      "darkmoon-tutorial-complete",
-    );
+    const hasSeenTutorial = window.localStorage.getItem(DONE_KEY);
     if (!hasSeenTutorial) {
       setIsVisible(true);
     }
@@ -47,12 +70,14 @@ const Tutorial: React.FC<TutorialProps> = ({ onComplete }) => {
     },
     {
       title: "Movement Controls",
+      diagram: true,
       content: isTouch
         ? "Left stick moves, hold Sprint to run. Tap Jump to jump and double-tap it for the jetpack."
         : "W/A/S/D move, Q and E strafe, SHIFT runs, SPACE jumps. Press SPACE again in the air for the jetpack.",
     },
     {
       title: "Camera Control",
+      diagram: true,
       content: isTouch
         ? "Drag the right stick to look and aim. Tap Fire to shoot."
         : "Click the game to lock the mouse, then move it to look. Click to fire, R reloads, and 1 to 5, TAB or the scroll wheel swap weapons.",
@@ -72,7 +97,7 @@ const Tutorial: React.FC<TutorialProps> = ({ onComplete }) => {
 
   const handleNext = () => {
     if (step < steps.length - 1) {
-      setStep(step + 1);
+      goTo(step + 1);
     } else {
       handleComplete();
     }
@@ -81,6 +106,12 @@ const Tutorial: React.FC<TutorialProps> = ({ onComplete }) => {
   const handleSkip = () => {
     handleComplete();
   };
+
+  if (isPracticing) {
+    return (
+      <PracticeCard touch={isTouch} onDone={() => setIsPracticing(false)} />
+    );
+  }
 
   if (!isVisible) return null;
 
@@ -104,12 +135,39 @@ const Tutorial: React.FC<TutorialProps> = ({ onComplete }) => {
         </div>
         <div className="tutorial-body">
           <p>{currentStep.content}</p>
+          {currentStep.diagram && <ControlDiagram touch={isTouch} />}
         </div>
         <div className="tutorial-footer">
-          <Button onClick={handleSkip} variant="secondary" className="tutorial-button">
+          <Button
+            onClick={handleSkip}
+            variant="secondary"
+            className="tutorial-button"
+          >
             Skip Tutorial
           </Button>
-          <Button onClick={handleNext} variant="primary" className="tutorial-button">
+          {step > 0 && (
+            <Button
+              onClick={() => goTo(step - 1)}
+              variant="secondary"
+              className="tutorial-button"
+            >
+              Back
+            </Button>
+          )}
+          {step === steps.length - 1 && (
+            <Button
+              onClick={startPractice}
+              variant="secondary"
+              className="tutorial-button"
+            >
+              Practice first
+            </Button>
+          )}
+          <Button
+            onClick={handleNext}
+            variant="primary"
+            className="tutorial-button"
+          >
             {step < steps.length - 1 ? "Next" : "Get Started"}
           </Button>
         </div>

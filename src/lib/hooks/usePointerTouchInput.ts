@@ -57,8 +57,10 @@ export function usePointerTouchInput(
         rightClick: e.button === 2 ? true : prev.rightClick,
         middleClick: e.button === 1 ? true : prev.middleClick,
       }));
-      if (!document.pointerLockElement) {
-        const canvas = document.querySelector("canvas");
+      // Only a press on the game captures the mouse: one on a menu or dialog
+      // must leave the pointer free for the next button.
+      const canvas = document.querySelector("canvas");
+      if (!document.pointerLockElement && e.target === canvas) {
         Promise.resolve(canvas?.requestPointerLock()).catch((error) =>
           tagDebug(`Pointer lock refused: ${String(error)}`),
         );
