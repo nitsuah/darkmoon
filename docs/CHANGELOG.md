@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Home page: both Play buttons use the shared 21st.dev button with hover, focus and press states, and all three cards share one hover lift (#632).
+
 - Onboarding: the tutorial shows a control diagram (touch) or key map (desktop), has Back and resumes where it was left, fits short screens, and offers an optional practice step. It is no longer drawn under the touch controls (#646).
 - Desktop: only a click on the game captures the mouse. A click on a tutorial or menu button did too, so the next button could not be clicked.
 - Tests: the nightly journeys share player actions and state checks (`tests/journeys/game.ts`), play a full deathmatch round, and attach the last step and browser errors to a failure (#654).
@@ -18,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Mobile HUD: the compact landscape status panel shows health, ammo and the mode's score or objective, which were hidden there. Touch players can pause from the utility menu, the pause menu lists the scores, and the pause and results dialogs scroll on short screens (#648).
 - Mobile action buttons: one press and one release per touch. A held button stays held (no 150 ms release, no release on re-render), and lifting, cancelling, losing the pointer or leaving the app releases it. Enter and Space hold the focused button (#644).
+- Tests: the over-the-shoulder aim camera is covered: it eases in, returns on release and stays off under the skycam (#630).
 - Audio: combat music fades in over 1.5 s when you fire or are hit and out over 4 s after 3 s of quiet. It follows the music volume and mute, and stops when you leave the match (Part of #630).
 
 - Refactor: split `server/index.js` into `server/httpApp.js` (HTTP routes and middleware) and `server/matchHandlers.js` (game start, tag, end and disconnect), with unchanged behaviour (#664).
