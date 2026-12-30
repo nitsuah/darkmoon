@@ -49,7 +49,7 @@ export const PlayerCamera = React.memo(
   }: PlayerCameraProps) => {
     const cameraDistanceRef = React.useRef(DEFAULT_DISTANCE);
     const prevMiddleClickRef = React.useRef(false);
-      const aimBlendRef = React.useRef(0);
+    const aimBlendRef = React.useRef(0);
 
     useFrame((state, delta) => {
       if (!meshRef.current) return;
