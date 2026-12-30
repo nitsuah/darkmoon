@@ -19,6 +19,11 @@ so the matrix does not multiply: compact sizes (360×800, 667×375 and the other
 are set inside the specs that check layout. Full game journeys across pages run
 nightly, or when `tests/journeys/` changes (`tests/journeys/README.md`).
 
+The job takes about 10 minutes and is stopped at 20. Each run uploads
+`darkmoon-e2e-diagnostics` (kept 14 days): `playwright-report/` is the browsable
+report (`npx playwright show-report <path>`), and `test-results/` holds the JSON
+report plus the screenshot, video and trace of each failed test.
+
 ## Checking on real phones
 
 Browser emulation does not stand in for a device: it has no real touch hardware,

@@ -46,6 +46,8 @@ jobs:
 
   e2e:
     runs-on: ubuntu-latest
+    # About 10 minutes today; see e2e/README.md.
+    timeout-minutes: 20
     needs: build-test-lint
     permissions:
       contents: read

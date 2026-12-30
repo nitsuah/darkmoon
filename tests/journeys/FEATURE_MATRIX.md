@@ -34,6 +34,9 @@ pull request.
   which the production build gives no way to do reliably. The rules are unit
   tested.
 - **Look and feel of the 3D canvas:** software rendering is not pixel-stable.
+- **Grenade throws, tracer beams, hit direction, score warning, auto-restart:**
+  brief canvas effects or end-of-match timing that the production build gives no
+  way to trigger on demand.
 - **Real touch devices and pointer lock feel:** need a person.
 
 ## Not shipped
