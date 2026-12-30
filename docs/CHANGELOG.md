@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Mobile controls: the sticks and Fire, Jump and Sprint are laid out as one cluster that respects safe areas, stacked in portrait and beside the sticks in landscape. The utility menu, HUD, messages and mode menu move clear of it (#645).
 
 - Tests: each journey run keeps a browsable HTML report, a screenshot per step and a video of a full round (`tests/journeys/README.md`, #653).
+- CI: pull requests upload a browsable Playwright report, the e2e job stops at 20 minutes, and a test keeps the browser image in step with `@playwright/test` (#650).
 - Dependencies: es-toolkit 1.54, held back until now by the wallet packages.
 
 - CI: the movement check allows for its own measurement noise, and the test image runs as a non-root user.

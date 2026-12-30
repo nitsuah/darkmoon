@@ -10,6 +10,14 @@ Nightly "AI user" journeys: the happy paths a player takes, run by `.github/work
 - Journeys are tagged `@feature:<id>` with ids from `promo/spots.json`. `step(..., { docs: '<id>' })` also writes `<dir>/<id>.png` when `DOCS_SCREENSHOTS=<dir>` is set.
 - Only DOM-only steps get a visual baseline. The WebGL canvas is never baselined (software rendering is not pixel-stable), so canvas steps use `{ screenshot: false }` and assert behaviour instead. The existing `e2e/` suite keeps the gameplay checks.
 
+## Add a journey
+
+1. Add a `test()` to the spec that fits (`play`, `rounds`, `settings`), tagged `@feature:<id>` with an id from `promo/spots.json`.
+2. Import `test`, `expect`, `step` and `pageErrors` from `darkmoon.ts`, and use the player actions in `game.ts`. Wrap each player action in `step()` and assert what the player would see change.
+3. Pass `{ screenshot: false }` to steps on the 3D canvas. For a new DOM step, generate its baseline with the command below.
+4. Add or update the feature's row in `FEATURE_MATRIX.md`.
+5. Soak it: `CI=true`, `--retries 0 --repeat-each 3`.
+
 ## Run and update baselines
 
 Baselines are Linux-only. Always use the Playwright image (same version as `@playwright/test`):
