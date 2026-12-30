@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import Footer from "../components/Footer";
 import ErrorBoundary from "../components/ErrorBoundary";
 import UtilityMenu from "../components/UtilityMenu";
+import { Button } from "../components/21st.dev/Button";
 import "../styles/App.css";
 import "../styles/Home.css";
 
@@ -46,10 +47,15 @@ const Home = () => {
         <p className="hero-subtitle">
           Solo 3D combat and tag against bots, right in your browser
         </p>
-        <button className="cta-play-button" onClick={() => navigate("/solo")}>
+        <Button
+          type="button"
+          size="large"
+          className="cta-play-button"
+          onClick={() => navigate("/solo")}
+        >
           <span className="cta-icon">🎮</span>
           <span>START PLAYING</span>
-        </button>
+        </Button>
         <div className="hero-badges">
           <span className="badge">Free to Play</span>
           <span className="badge">Browser-Based</span>
@@ -97,13 +103,14 @@ const Home = () => {
               <li>💥 Destructible environment</li>
             </ul>
           </div>
-          <button
+          <Button
             type="button"
+            size="large"
             className="game-card__cta game-card__cta--primary"
             onClick={() => navigate("/solo")}
           >
             🎮 Play Now →
-          </button>
+          </Button>
         </div>
       </div>
 

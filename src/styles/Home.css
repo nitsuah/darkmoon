@@ -40,7 +40,8 @@
   font-weight: 300;
 }
 
-.cta-play-button {
+.btn.cta-play-button {
+  font-family: inherit;
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: white;
   border: none;
@@ -58,7 +59,7 @@
   overflow: hidden;
 }
 
-.cta-play-button::before {
+.btn.cta-play-button::before {
   content: "";
   position: absolute;
   top: 0;
@@ -74,16 +75,16 @@
   transition: left 0.5s ease;
 }
 
-.cta-play-button:hover::before {
+.btn.cta-play-button:hover::before {
   left: 100%;
 }
 
-.cta-play-button:hover {
+.btn.cta-play-button:hover:not(:disabled) {
   transform: translateY(-3px);
   box-shadow: 0 15px 40px rgba(102, 126, 234, 0.6);
 }
 
-.cta-play-button:active {
+.btn.cta-play-button:active:not(:disabled) {
   transform: translateY(-1px);
 }
 
@@ -266,13 +267,6 @@
   background: linear-gradient(90deg, #ffd700, #ff8c00);
 }
 
-/* Hover glow */
-.game-card--solo:not(.game-card--disabled):hover {
-  transform: translateY(-6px);
-  border-color: rgba(102, 126, 234, 0.45);
-  box-shadow: 0 14px 36px rgba(102, 126, 234, 0.3);
-}
-
 /* Large icon */
 .game-card__icon {
   font-size: 2.6rem;
@@ -344,7 +338,8 @@
 }
 
 /* CTA button pinned to bottom */
-.game-card__cta {
+.btn.game-card__cta {
+  font-family: inherit;
   margin: 0 1.5rem 1.25rem;
   padding: 0.65rem 1rem;
   border-radius: 10px;
@@ -359,14 +354,9 @@
   color: white;
 }
 
-.game-card__cta:hover {
+.btn.game-card__cta:hover:not(:disabled) {
   transform: translateY(-2px);
   opacity: 0.92;
-}
-
-.game-card__cta:focus-visible {
-  outline: 2px solid rgba(102, 126, 234, 0.8);
-  outline-offset: 2px;
 }
 
 .game-card__cta--disabled {
@@ -570,7 +560,7 @@
     text-align: center;
   }
 
-  .cta-play-button {
+  .btn.cta-play-button {
     padding: 1rem 2rem;
     font-size: 1.1rem;
     display: flex;
@@ -659,7 +649,7 @@
     text-align: center;
   }
 
-  .cta-play-button {
+  .btn.cta-play-button {
     padding: 0.875rem 1.75rem;
     font-size: 1rem;
     width: auto;
@@ -718,7 +708,7 @@
     margin-bottom: 1rem;
   }
 
-  .cta-play-button {
+  .btn.cta-play-button {
     padding: 0.7rem 1.5rem;
     font-size: 0.95rem;
   }
@@ -758,4 +748,42 @@
 
 [data-theme="light"] .game-card--featured .game-card__cta {
   color: #fff;
+}
+
+/* Cards: one hover lift and focus ring for all three (#632). */
+.game-card,
+.game-card-soon {
+  transition:
+    transform 200ms ease-out,
+    box-shadow 200ms ease-out;
+}
+
+.game-card:hover,
+.game-card:focus-within,
+.game-card-soon:hover,
+.game-card-soon:focus-within {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 36px rgba(102, 126, 234, 0.3);
+}
+
+/* Buttons: visible keyboard focus and a press state. */
+.btn.cta-play-button:focus-visible,
+.btn.game-card__cta:focus-visible,
+.game-card__title button:focus-visible {
+  outline: 3px solid var(--color-focus, #4a90e2);
+  outline-offset: 3px;
+}
+
+.btn.cta-play-button:active:not(:disabled),
+.btn.game-card__cta:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-card:hover,
+  .game-card:focus-within,
+  .game-card-soon:hover,
+  .game-card-soon:focus-within {
+    transform: none;
+  }
 }
