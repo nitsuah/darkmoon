@@ -264,6 +264,13 @@ body .mobile-action-button.bottom-right {
   }
 }
 
+/* Smaller sticks on the narrowest phones, to leave the HUD room between them. */
+@media (orientation: portrait) and (max-width: 359px) {
+  :root {
+    --mc-stick: 96px;
+  }
+}
+
 @media (orientation: landscape) and (hover: none),
   (orientation: landscape) and (pointer: coarse),
   (orientation: landscape) and (max-width: 768px) {

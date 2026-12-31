@@ -298,6 +298,13 @@ async function checkLayout(
   required: string,
   prepare?: () => Promise<void>,
 ) {
+  // In a match the bottom HUD must be there too; the compact landscape layout
+  // has none (#648).
+  const compact = width <= 768 && width > height;
+  const needed =
+    required === "status panel" && !compact
+      ? [required, "bottom HUD"]
+      : [required];
   // Wait for all six controls (and the named HUD panel) to be there and to
   // stop moving. Only this is retried, not the checks below: the dev server's
   // one-time reload can blank the page under the test.
@@ -310,7 +317,7 @@ async function checkLayout(
     const settled = sample === previous;
     previous = sample;
     expect(measured.map((b) => b.name)).toEqual(
-      expect.arrayContaining([...namesOf(CONTROLS), required]),
+      expect.arrayContaining([...namesOf(CONTROLS), ...needed]),
     );
     expect(settled, "layout settled").toBe(true);
   }).toPass({ intervals: [500], timeout: 45_000 });
