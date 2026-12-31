@@ -207,6 +207,8 @@ body .mobile-action-button.bottom-right {
   (orientation: portrait) and (max-height: 649px) and (pointer: coarse),
   (orientation: portrait) and (max-height: 649px) and (max-width: 768px) {
   body:has(.joystick-container) {
+    /* The toast comes down too, clear of the status panel. */
+    --mc-toast-bottom: calc(var(--mc-row) + var(--mc-fire) + 60px);
     --mc-feed-bottom: calc(var(--mc-row) + var(--mc-fire) + 60px);
     --mc-feed-max-height: 40px;
     /* A small line between the minimap and the reload meter. */
