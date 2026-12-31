@@ -24,6 +24,7 @@ const PORTRAIT: Insets = { top: 47, bottom: 34, left: 0, right: 0 };
 const LANDSCAPE: Insets = { top: 0, bottom: 21, left: 47, right: 47 };
 
 const VIEWPORTS: [width: number, height: number, insets: Insets][] = [
+  [360, 640, NONE],
   [360, 800, NONE],
   [390, 844, NONE],
   [390, 844, PORTRAIT],
@@ -297,6 +298,13 @@ async function checkLayout(
   required: string,
   prepare?: () => Promise<void>,
 ) {
+  // In a match the bottom HUD must be there too; the compact landscape layout
+  // has none (#648).
+  const compact = width <= 768 && width > height;
+  const needed =
+    required === "status panel" && !compact
+      ? [required, "bottom HUD"]
+      : [required];
   // Wait for all six controls (and the named HUD panel) to be there and to
   // stop moving. Only this is retried, not the checks below: the dev server's
   // one-time reload can blank the page under the test.
@@ -309,7 +317,7 @@ async function checkLayout(
     const settled = sample === previous;
     previous = sample;
     expect(measured.map((b) => b.name)).toEqual(
-      expect.arrayContaining([...namesOf(CONTROLS), required]),
+      expect.arrayContaining([...namesOf(CONTROLS), ...needed]),
     );
     expect(settled, "layout settled").toBe(true);
   }).toPass({ intervals: [500], timeout: 45_000 });
@@ -335,6 +343,10 @@ async function checkLayout(
       if (overlap(a, b)) problems.push(`${a.name} overlaps ${b.name}`);
     }
   });
+  // The bottom HUD also keeps off the crosshair (#648).
+  for (const panel of hud.filter((b) => b.name === "bottom HUD")) {
+    if (overlap(panel, aim)) problems.push(`bottom HUD overlaps ${aim.name}`);
+  }
   expect(problems, JSON.stringify({ controls, hud })).toEqual([]);
 }
 

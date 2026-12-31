@@ -1,6 +1,7 @@
 import * as React from "react";
 import { GameMode, Player } from "../../GameManager";
 import { WEAPONS } from "../../combat/WeaponManager";
+import { isTouchDevice } from "../../../lib/hooks/useDialog";
 
 interface Props {
   currentPlayer: Player;
@@ -53,10 +54,11 @@ const BottomHUD: React.FC<Props> = ({
         // Wraps where it would otherwise run under the touch controls.
         flexWrap: "wrap",
         justifyContent: "center",
+        textAlign: "center",
         width: "max-content",
         maxWidth: "var(--mc-hud-max-width, none)",
         boxSizing: "border-box",
-        gap: "14px",
+        gap: "var(--mc-hud-gap, 14px)",
         fontFamily: "monospace",
         fontSize,
         pointerEvents: "none",
@@ -64,7 +66,7 @@ const BottomHUD: React.FC<Props> = ({
         backgroundColor: "rgba(0,0,0,0.7)",
         border: "1px solid rgba(255,255,255,0.2)",
         borderRadius: "8px",
-        padding: isMobile ? "6px 16px" : "4px 12px",
+        padding: `var(--mc-hud-padding, ${isMobile ? "6px 16px" : "4px 12px"})`,
         backdropFilter: "blur(4px)",
       }}
     >
@@ -90,7 +92,7 @@ const BottomHUD: React.FC<Props> = ({
             </div>
             <div
               style={{
-                width: barWidth,
+                width: `var(--mc-hud-bar, ${barWidth})`,
                 height: isMobile ? "8px" : "7px",
                 background: "#1a1a1a",
                 borderRadius: "3px",
@@ -108,7 +110,11 @@ const BottomHUD: React.FC<Props> = ({
               />
             </div>
           </div>
-          <span style={{ color: "#444" }}>|</span>
+          <span
+            style={{ color: "#444", display: "var(--mc-hud-divider, inline)" }}
+          >
+            |
+          </span>
         </>
       )}
 
@@ -164,7 +170,7 @@ const BottomHUD: React.FC<Props> = ({
             </span>
           )}
           {/* Hide keyboard hints on mobile — no keyboard in use */}
-          {!isMobile && (
+          {!isMobile && !isTouchDevice() && (
             <>
               <span style={{ color: "#555", fontSize: "10px" }}>
                 {isReloading ? "" : " [R]"}

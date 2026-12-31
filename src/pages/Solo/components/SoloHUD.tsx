@@ -140,6 +140,7 @@ const SoloHUD: React.FC<SoloHUDProps> = ({
 
       {/* Notifications */}
       <div
+        className="game-notices"
         style={{
           position: "fixed",
           top: "var(--mc-notice-top, 180px)",

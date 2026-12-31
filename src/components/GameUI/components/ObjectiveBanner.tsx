@@ -30,21 +30,26 @@ const ObjectiveBanner: React.FC<{ gameState: GameState }> = ({ gameState }) => {
   return (
     <div
       role="status"
+      data-testid="objective-banner"
       style={{
         position: "fixed",
-        top: "30%",
-        left: "50%",
-        transform: "translateX(-50%)",
-        maxWidth: "90vw",
+        // With touch controls on screen, MobileControls.css moves this.
+        top: "var(--mc-banner-top, 30%)",
+        left: "var(--mc-banner-left, 50%)",
+        right: "var(--mc-banner-right, auto)",
+        transform: "var(--mc-banner-shift, translateX(-50%))",
+        maxWidth: "var(--mc-banner-max-width, 90vw)",
         padding: "8px 14px",
+        boxSizing: "border-box",
         background: "rgba(0,0,0,0.75)",
         borderRadius: "6px",
         color: "#fff",
         fontFamily: "monospace",
-        fontSize: "14px",
+        fontSize: "var(--mc-banner-font, 14px)",
         textAlign: "center",
         pointerEvents: "none",
-        zIndex: 997,
+        // Above the minimap, which it may cover while it shows.
+        zIndex: 999,
       }}
     >
       {text}

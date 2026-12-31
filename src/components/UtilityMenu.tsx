@@ -155,6 +155,8 @@ const UtilityMenu: React.FC<UtilityMenuProps> = ({
           alignItems: "center",
           gap: isMinimal ? "6px" : "8px",
           transition: "all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55)",
+          // The row keeps its width while closed: it must not take taps.
+          pointerEvents: "none",
         }}
       >
         {/* Drawer buttons - slide in from right */}
@@ -277,6 +279,7 @@ const UtilityMenu: React.FC<UtilityMenuProps> = ({
           className="round-btn"
           title={isExpanded ? "Close Utilities" : "Open Utilities"}
           style={{
+            pointerEvents: "auto",
             width: `${mainButtonSize}px`,
             height: `${mainButtonSize}px`,
             fontSize: isMinimal ? "20px" : isMobile ? "24px" : "28px",

@@ -99,7 +99,7 @@ body .mobile-action-button.bottom-right {
 /* Move the HUD and the utility menu clear of the cluster. */
 @media (hover: none), (pointer: coarse), (max-width: 768px) {
   body:has(.joystick-container) {
-    --mc-hud-bottom: calc(var(--mc-row) + var(--mc-fire) + 10px);
+    --mc-hud-bottom: calc(var(--mc-row) + var(--mc-fire) + 4px);
     /*
      * The HUD fills the space under the crosshair on a short portrait screen, so
      * the reload meter goes above the aim area, between the status panel and the
@@ -108,7 +108,7 @@ body .mobile-action-button.bottom-right {
      */
     --mc-reload-bottom: max(60dvh + 2px, 100dvh - 264px);
     --mc-reload-left: calc(50vw + 31px);
-    --mc-reload-width: min(200px, 100vw - 212px);
+    --mc-reload-width: min(200px, 100vw - 216px);
     --mc-reload-tracking: 0;
     /* One small line, without the name, between the minimap and the meter. */
     --mc-streak-top: calc(min(40dvh - 2px, 264px) - 70px);
@@ -132,7 +132,7 @@ body .mobile-action-button.bottom-right {
     --mc-hud-max-width: calc(100vw - 32px);
     --mc-panel-max-height: calc(100dvh - var(--mc-row) - var(--mc-fire) - 24px);
     /* Portrait: below the minimap, on the right. */
-    --mc-util-top: max(200px, env(safe-area-inset-top, 0px));
+    --mc-util-top: max(200px, env(safe-area-inset-top, 0px) + 170px);
     --mc-util-right: var(--mc-right);
     --mc-util-bottom: auto;
     --mc-util-menu-top: 60px;
@@ -207,7 +207,90 @@ body .mobile-action-button.bottom-right {
   (orientation: portrait) and (max-height: 649px) and (pointer: coarse),
   (orientation: portrait) and (max-height: 649px) and (max-width: 768px) {
   body:has(.joystick-container) {
+    /* The toast comes down too, clear of the status panel. */
+    --mc-toast-bottom: calc(var(--mc-row) + var(--mc-fire) + 60px);
     --mc-feed-bottom: calc(var(--mc-row) + var(--mc-fire) + 60px);
     --mc-feed-max-height: 40px;
+    /* A small line between the minimap and the reload meter. */
+    --mc-streak-top: 193px;
+    --mc-streak-size: 11px;
+  }
+}
+
+/*
+ * One notice at a time, never in the way of a tap. It and the round's goal sit
+ * above the aim area: beside the status panel on portrait, around the utility
+ * button on landscape.
+ */
+@media (hover: none), (pointer: coarse), (max-width: 768px) {
+  body:has(.joystick-container) {
+    --mc-notice-top: calc(env(safe-area-inset-top, 0px) + 96px);
+    --mc-banner-top: calc(env(safe-area-inset-top, 0px) + 8px);
+    --mc-banner-left: auto;
+    --mc-banner-right: var(--mc-right);
+    --mc-banner-shift: none;
+    --mc-banner-max-width: calc(100vw - 154px);
+  }
+
+  body:has(.joystick-container) .game-notices > :not(:last-child) {
+    display: none;
+  }
+
+  body:has(.joystick-container) .game-notices > .notification {
+    pointer-events: none !important;
+  }
+
+  body:has(.joystick-container) .game-notices {
+    max-width: var(--mc-banner-max-width) !important;
+  }
+}
+
+/*
+ * Below 820px tall, a HUD above the buttons reaches the crosshair, so it goes in
+ * the gap between the two sticks.
+ */
+@media (orientation: portrait) and (max-height: 819px) and (hover: none),
+  (orientation: portrait) and (max-height: 819px) and (pointer: coarse),
+  (orientation: portrait) and (max-height: 819px) and (max-width: 768px) {
+  body:has(.joystick-container) {
+    --mc-hud-bottom: var(--mc-bottom);
+    --mc-hud-max-width: calc(
+      100vw - var(--mc-left) - var(--mc-right) - 2 * var(--mc-stick) - 8px
+    );
+    --mc-hud-padding: 4px 2px;
+    --mc-hud-gap: 4px;
+    --mc-hud-bar: 80px;
+    --mc-hud-divider: none;
+  }
+}
+
+/* Smaller sticks on the narrowest phones, to leave the HUD room between them. */
+@media (orientation: portrait) and (max-width: 359px) {
+  :root {
+    --mc-stick: 96px;
+  }
+}
+
+@media (orientation: landscape) and (hover: none),
+  (orientation: landscape) and (pointer: coarse),
+  (orientation: landscape) and (max-width: 768px) {
+  body:has(.joystick-container) {
+    --mc-notice-top: 80px;
+    --mc-banner-font: 12px;
+    --mc-banner-left: calc(50% + 34px);
+    --mc-banner-right: auto;
+    /* Stops at the minimap. */
+    --mc-banner-max-width: calc(50% - 228px);
+  }
+
+  body:has(.joystick-container) .game-notices {
+    max-width: 300px !important;
+  }
+}
+
+/* No minimap on the compact landscape HUD. */
+@media (orientation: landscape) and (max-width: 768px) {
+  body:has(.joystick-container) {
+    --mc-banner-max-width: calc(50% - 46px);
   }
 }
