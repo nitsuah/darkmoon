@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Mobile action buttons: a double tap on Jump gives one jetpack launch. It used to launch a second time on landing (#644).
+
 - Home page: both Play buttons use the shared 21st.dev button with hover, focus and press states, and all three cards share one hover lift (#632).
 
 - Onboarding: the tutorial shows a control diagram (touch) or key map (desktop), has Back and resumes where it was left, fits short screens, and offers an optional practice step. It is no longer drawn under the touch controls (#646).
