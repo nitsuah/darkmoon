@@ -24,6 +24,7 @@ const PORTRAIT: Insets = { top: 47, bottom: 34, left: 0, right: 0 };
 const LANDSCAPE: Insets = { top: 0, bottom: 21, left: 47, right: 47 };
 
 const VIEWPORTS: [width: number, height: number, insets: Insets][] = [
+  [360, 640, NONE],
   [360, 800, NONE],
   [390, 844, NONE],
   [390, 844, PORTRAIT],
@@ -335,6 +336,10 @@ async function checkLayout(
       if (overlap(a, b)) problems.push(`${a.name} overlaps ${b.name}`);
     }
   });
+  // The bottom HUD also keeps off the crosshair (#648).
+  for (const panel of hud.filter((b) => b.name === "bottom HUD")) {
+    if (overlap(panel, aim)) problems.push(`bottom HUD overlaps ${aim.name}`);
+  }
   expect(problems, JSON.stringify({ controls, hud })).toEqual([]);
 }
 

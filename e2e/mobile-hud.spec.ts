@@ -100,6 +100,17 @@ for (const [width, height] of [
         );
       }
 
+      // The closed utility drawer takes no taps beside its button (#648).
+      const menu = (await page.getByTitle("Open Utilities").boundingBox())!;
+      await expect
+        .poll(() =>
+          page.evaluate(
+            ([x, y]) => document.elementFromPoint(x, y)?.tagName,
+            [menu.x - 60, menu.y + menu.height / 2],
+          ),
+        )
+        .toBe("CANVAS");
+
       await touch(page, page.getByTitle("Open Utilities"));
       await touch(page, page.getByTitle("Pause"));
       await expect(page.getByTestId("pause-scores")).toBeVisible();
