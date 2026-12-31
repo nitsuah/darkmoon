@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 - Mobile HUD: on phones under 820px tall the bottom HUD sits between the sticks, off the crosshair. Touch screens show one message at a time, clear of the crosshair and buttons, and the round's goal no longer hides behind the status panel or minimap. The closed utility menu no longer swallows taps beside its button, and keyboard hints are hidden (#648).
+- Mobile action buttons: a double tap on Jump gives one jetpack launch. It used to launch a second time on landing (#644).
 
 - Home page: both Play buttons use the shared 21st.dev button with hover, focus and press states, and all three cards share one hover lift (#632).
 

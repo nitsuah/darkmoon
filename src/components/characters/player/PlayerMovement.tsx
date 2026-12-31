@@ -296,7 +296,10 @@ export const PlayerMovement = React.memo(
         meshRef.current.position.y <= PHYSICS_CONSTANTS.GROUND_Y + 0.01;
       const currentTime = Date.now();
 
+      // A double tap is one press: take it, so that one used in mid-air does not
+      // stay set and launch the player again on landing.
       const mobileDoubleTap = mobileJetpackTriggerRef.current || false;
+      mobileJetpackTriggerRef.current = false;
       const canMobileJump =
         mobileDoubleTap && isOnGround && !isJumpingRef.current;
       const canKeyboardJump =
@@ -322,7 +325,6 @@ export const PlayerMovement = React.memo(
           isJumpingRef.current = true;
           verticalVelocityRef.current = PHYSICS_CONSTANTS.JETPACK_INITIAL_BOOST;
           jumpHoldTimeRef.current = 0;
-          mobileJetpackTriggerRef.current = false; // Reset to prevent re-activation
         } else {
           // Regular jump
           isJumpingRef.current = true;
